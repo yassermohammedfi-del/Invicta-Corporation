@@ -1,0 +1,6 @@
+{
+  "name": "COMPUTING & BEYOND — قانون مور وطاقة الخوادم",
+  "description": "مشروع بحث علمي للصف الثاني بكالوريا 2026–2027 (البرمجة والذكاء الاصطناعي): قانون مور وطاقة الخوادم: بين كفاءة المعالجات والطلب المتزايد على الحوسبة.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
