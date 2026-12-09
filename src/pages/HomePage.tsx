@@ -1,18 +1,27 @@
-import React, { useState } from 'react';
-import { ArrowLeft, ArrowRight, Users } from 'lucide-react';
-import { useApp } from '../contexts/AppContext.tsx';
+import React, { useMemo, useState } from 'react';
+import { ArrowLeft, ArrowRight, ChevronDown, ChevronUp, Compass, Filter, Search, Users } from 'lucide-react';
+import { ChapterId, useApp } from '../contexts/AppContext.tsx';
 import { IMAGES, SERVER_COMPARISON_SUMMARY, t } from '../data/researchData.ts';
 import { VisualFrame } from '../components/VisualFrame.tsx';
 import { SourceReferenceBar } from '../components/SourceReferenceBar.tsx';
 import { CustomSectionsRenderer } from '../components/CustomSectionsRenderer.tsx';
+import { MotionSection } from '../components/MotionSection.tsx';
+import { ZoomableBox } from '../components/ZoomableBox.tsx';
+import { ResearchReflectionsSection } from '../components/ResearchReflectionsSection.tsx';
 
 type LabMode = 'moore' | 'servers';
+type IndexFilter = 'all' | 'silicon' | 'systems';
 
 export const HomePage: React.FC = () => {
   const { lang, navigateTo, siteConfig, resolveImage } = useApp();
   const [labMode, setLabMode] = useState<LabMode>('servers');
   const [cycles, setCycles] = useState(10);
   const [targetOpsMillions, setTargetOpsMillions] = useState(10);
+
+  // Interactive Research Index state
+  const [indexFilter, setIndexFilter] = useState<IndexFilter>('all');
+  const [indexQuery, setIndexQuery] = useState('');
+  const [expandedChapter, setExpandedChapter] = useState<ChapterId | null>('evolution');
 
   const ArrowIcon = lang === 'ar' ? ArrowLeft : ArrowRight;
   const multiplier = Math.pow(2, cycles);
@@ -58,22 +67,100 @@ export const HomePage: React.FC = () => {
     },
   ];
 
-  const visibleChapters = (
-    siteConfig.chapterOrder || ['evolution', 'energy', 'demand', 'servers', 'accelerators']
-  ).filter(
-    (cid) => !siteConfig.deletedChapters.includes(cid) && siteConfig.chapters[cid]?.visible !== false
+  const visibleChapters = useMemo(
+    () =>
+      (siteConfig.chapterOrder || ['evolution', 'energy', 'demand', 'servers', 'accelerators']).filter(
+        (cid) => !siteConfig.deletedChapters.includes(cid) && siteConfig.chapters[cid]?.visible !== false
+      ),
+    [siteConfig.chapterOrder, siteConfig.deletedChapters, siteConfig.chapters]
   );
 
+  const chapterMeta: Record<
+    ChapterId,
+    { group: 'silicon' | 'systems'; keyMetric: { ar: string; en: string }; takeaways: { ar: string[]; en: string[] } }
+  > = {
+    evolution: {
+      group: 'silicon',
+      keyMetric: { ar: 'ENIAC 150kW → 5nm Chiplets (~26 µJ/op)', en: 'ENIAC 150kW → 5nm Chiplets (~26 µJ/op)' },
+      takeaways: {
+        ar: ['الصمامات المفرغة والترانزستور', 'الدوائر المتكاملة والمعالج الدقيق', 'الخط الزمني البصري وكفاءة كل عملية'],
+        en: ['Vacuum tubes & discrete transistors', 'Integrated circuits & microprocessors', 'Visual timeline & energy per operation'],
+      },
+    },
+    energy: {
+      group: 'silicon',
+      keyMetric: { ar: 'نهاية تحجيم دينارد (~2005) · Vdd ~0.7V', en: 'End of Dennard Scaling (~2005) · ~0.7V' },
+      takeaways: {
+        ar: ['التسرب الكمومي والجهد الثابت', 'تبديد الحرارة والسيليكون المظلم', 'التمييز بين التضاعف النظري والفعلي'],
+        en: ['Subthreshold quantum leakage', 'Thermal caps & Dark Silicon', 'Theoretical Moore vs. measured counts'],
+      },
+    },
+    demand: {
+      group: 'systems',
+      keyMetric: { ar: '415 TWh (2024) · 5.5 مليار مستخدم', en: '415 TWh (2024) · 5.5B Internet Users' },
+      takeaways: {
+        ar: ['السحابة والهواتف والذكاء الاصطناعي', 'معامل PUE في مراكز البيانات (1.56)', 'استطلاع ميداني فعلي بقاعدة Cloud SQL'],
+        en: ['Cloud, mobile & AI demand surge', 'Data center PUE overhead (~1.56)', 'Live field survey in Cloud SQL'],
+      },
+    },
+    servers: {
+      group: 'systems',
+      keyMetric: { ar: 'R610 (2,938) → R7615 (29,782 ssj_ops/W)', en: 'R610 (2,938) → R7615 (29,782 ssj_ops/W)' },
+      takeaways: {
+        ar: ['تحسن الكفاءة 10.1× في معيار SPECpower', 'دمج نحو 14 خادمًا قديمًا في خادم حديث', 'تحليل المقابس والتبريد وبوابات CC6'],
+        en: ['10.1× verified SPECpower improvement', '~14 legacy servers per modern R7615', 'Dual vs. single socket & CC6 power gating'],
+      },
+    },
+    accelerators: {
+      group: 'systems',
+      keyMetric: { ar: 'H100 (989 BF16 / 700W) · TPU v5p (459 / 450W)', en: 'H100 (989 BF16 / 700W) · TPU v5p (459 / 450W)' },
+      takeaways: {
+        ar: ['مقارنة آلية عمل CPU و GPU و TPU', 'قيود التكلفة والتوافق والتبريد الستة', 'الإجابة النهائية عن السؤال البحثي'],
+        en: ['CPU vs. GPU SIMT vs. TPU systolic array', 'Six deployment & cooling trade-offs', 'Final research synthesis & verdict'],
+      },
+    },
+  };
+
+  const filteredChapters = useMemo(() => {
+    const q = indexQuery.trim().toLowerCase();
+    return visibleChapters.filter((cid) => {
+      if (indexFilter !== 'all' && chapterMeta[cid]?.group !== indexFilter) return false;
+      if (!q) return true;
+      const chapter = siteConfig.chapters[cid];
+      const author = siteConfig.members.find((m) => m.chapterId === cid);
+      const haystack = [
+        chapter.title.ar,
+        chapter.title.en,
+        chapter.subtitle.ar,
+        chapter.subtitle.en,
+        chapter.deliverables.ar,
+        chapter.deliverables.en,
+        author?.nameAr ?? '',
+        author?.nameEn ?? '',
+        chapterMeta[cid].keyMetric.ar,
+        chapterMeta[cid].keyMetric.en,
+      ]
+        .join(' ')
+        .toLowerCase();
+      return haystack.includes(q);
+    });
+  }, [visibleChapters, indexFilter, indexQuery, siteConfig]);
+
+  const scrollToSection = (id: string) => {
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
   return (
-    <div className="space-y-16 pb-20">
+    <div className="space-y-14 sm:space-y-16 pb-20">
       {/* Official Research Project Cover */}
       <section className="border-b border-[#D8D3C8] dark:border-[#2C333B] bg-[#FAF9F6] dark:bg-[#181C22]">
-        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
-          <div className="grid items-stretch gap-10 lg:grid-cols-12">
-            <div className="flex flex-col justify-between space-y-8 lg:col-span-7">
-              <div className="space-y-5">
+        <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8 lg:py-16">
+          <div className="grid items-stretch gap-8 lg:gap-10 lg:grid-cols-12">
+            <div className="flex flex-col justify-between space-y-6 sm:space-y-8 lg:col-span-7">
+              <div className="space-y-4 sm:space-y-5">
                 <div className="flex flex-wrap items-center gap-2 text-xs text-[#565F66] dark:text-[#A4AAB0]">
-                  <span className="font-mono font-semibold text-[#40566B] dark:text-[#C18B61]">
+                  <span className="font-mono font-semibold text-[#B8783A] dark:text-[#D49A5E]">
                     {siteConfig.projectCode}
                   </span>
                   <span aria-hidden="true">·</span>
@@ -82,34 +169,42 @@ export const HomePage: React.FC = () => {
                   </span>
                 </div>
 
-                <h1 className="text-balance text-3xl font-bold leading-tight tracking-tight text-[#252B30] dark:text-[#EAE6DD] sm:text-4xl lg:text-[2.55rem]">
+                <h1 className="text-balance text-2xl font-bold leading-tight tracking-tight text-[#252B30] dark:text-[#EAE6DD] sm:text-4xl lg:text-[2.55rem]">
                   {lang === 'ar' ? siteConfig.heroTitleAr : siteConfig.heroTitleEn}
                 </h1>
 
-                <p className="max-w-2xl text-base leading-8 text-[#565F66] dark:text-[#B8BEC4]">
+                <p className="max-w-2xl text-sm sm:text-base leading-7 sm:leading-8 text-[#565F66] dark:text-[#B8BEC4]">
                   {lang === 'ar' ? siteConfig.heroSummaryAr : siteConfig.heroSummaryEn}
                 </p>
 
-                <p className="text-xs font-medium text-[#40566B] dark:text-[#C18B61]">
+                <p className="text-xs font-medium text-[#40566B] dark:text-[#D49A5E]">
                   {lang === 'ar' ? siteConfig.supervisorNoteAr : siteConfig.supervisorNoteEn}
                 </p>
               </div>
 
-              <div className="flex flex-wrap items-center gap-3 border-t border-[#E5E0D6] dark:border-[#2C333B] pt-6">
+              <div className="flex flex-wrap items-center gap-3 border-t border-[#E5E0D6] dark:border-[#2C333B] pt-5 sm:pt-6">
                 <button
                   type="button"
                   onClick={() => navigateTo(visibleChapters[0] || 'evolution')}
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded bg-[#40566B] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#334658] transition-colors cursor-pointer whitespace-nowrap"
+                  className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-2 rounded bg-[#B8783A] px-5 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-[#9E642D] transition-all active:scale-[0.98] cursor-pointer whitespace-nowrap"
                 >
                   <span>{lang === 'ar' ? 'ابدأ قراءة المحاور البحثية' : 'Begin Research Chapters'}</span>
                   <ArrowIcon className="h-4 w-4" />
                 </button>
                 <button
                   type="button"
-                  onClick={() => navigateTo('team')}
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded border border-[#D8D3C8] dark:border-[#2C333B] bg-[#F5F3EE] dark:bg-[#14181D] px-4 py-2.5 text-sm font-medium text-[#252B30] dark:text-[#EAE6DD] hover:border-[#40566B] transition-colors cursor-pointer whitespace-nowrap"
+                  onClick={() => scrollToSection('section-conclusion')}
+                  className="inline-flex min-h-[44px] flex-1 sm:flex-initial items-center justify-center gap-2 rounded border border-[#40566B]/60 dark:border-[#3D4B5C] bg-[#40566B] px-4 py-2.5 text-sm font-medium text-white hover:bg-[#334658] transition-all active:scale-[0.98] cursor-pointer whitespace-nowrap"
                 >
-                  <Users className="h-4 w-4 text-[#40566B] dark:text-[#C18B61]" />
+                  <Compass className="h-4 w-4 text-[#E6D5C3]" />
+                  <span>{lang === 'ar' ? 'رأي الفريق والخاتمة' : 'Team Conclusions'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigateTo('team')}
+                  className="inline-flex min-h-[44px] flex-1 sm:flex-initial items-center justify-center gap-2 rounded border border-[#D8D3C8] dark:border-[#2C333B] bg-[#F5F3EE] dark:bg-[#14181D] px-4 py-2.5 text-sm font-medium text-[#252B30] dark:text-[#EAE6DD] hover:border-[#B8783A] transition-all active:scale-[0.98] cursor-pointer whitespace-nowrap"
+                >
+                  <Users className="h-4 w-4 text-[#B8783A] dark:text-[#D49A5E]" />
                   <span>{lang === 'ar' ? 'فريق البحث العلمي' : 'Research Team'}</span>
                 </button>
               </div>
@@ -138,14 +233,14 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* Main Research Question, Study Goal & Interactive Lab */}
-      <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid gap-10 lg:grid-cols-12">
+      <MotionSection className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="grid gap-8 lg:gap-10 lg:grid-cols-12">
           <article className={`space-y-6 ${siteConfig.showLabSection ? 'lg:col-span-7' : 'lg:col-span-12'}`}>
             <div className="space-y-1.5 border-b border-[#D8D3C8] dark:border-[#2C333B] pb-4">
-              <p className="font-mono text-xs text-[#40566B] dark:text-[#C18B61]">
+              <p className="font-mono text-xs text-[#B8783A] dark:text-[#D49A5E]">
                 {lang === 'ar' ? 'السؤال البحثي الرئيسي والمقدمة العلمية' : 'Main Research Question & Introduction'}
               </p>
-              <h2 className="text-2xl font-bold leading-snug text-[#252B30] dark:text-[#EAE6DD]">
+              <h2 className="text-xl sm:text-2xl font-bold leading-snug text-[#252B30] dark:text-[#EAE6DD]">
                 {lang === 'ar' ? siteConfig.researchQuestionAr : siteConfig.researchQuestionEn}
               </h2>
             </div>
@@ -157,7 +252,7 @@ export const HomePage: React.FC = () => {
             {/* Dedicated Small Section: Study Goal & Methodology */}
             <div className="grid gap-4 border-t border-[#D8D3C8] dark:border-[#2C333B] pt-5 sm:grid-cols-2">
               <div className="rounded border border-[#D8D3C8] dark:border-[#2C333B] bg-[#FAF9F6] dark:bg-[#1C2128] p-4 space-y-1.5">
-                <h3 className="text-xs font-bold text-[#40566B] dark:text-[#C18B61]">
+                <h3 className="text-xs font-bold text-[#B8783A] dark:text-[#D49A5E]">
                   {lang === 'ar' ? 'هدف الدراسة' : 'Study Objective'}
                 </h3>
                 <p className="text-xs leading-6 text-[#565F66] dark:text-[#B8BEC4]">
@@ -167,7 +262,7 @@ export const HomePage: React.FC = () => {
                 </p>
               </div>
               <div className="rounded border border-[#D8D3C8] dark:border-[#2C333B] bg-[#FAF9F6] dark:bg-[#1C2128] p-4 space-y-1.5">
-                <h3 className="text-xs font-bold text-[#40566B] dark:text-[#C18B61]">
+                <h3 className="text-xs font-bold text-[#40566B] dark:text-[#78918A]">
                   {lang === 'ar' ? 'منهجية البحث' : 'Research Methodology'}
                 </h3>
                 <p className="text-xs leading-6 text-[#565F66] dark:text-[#B8BEC4]">
@@ -189,10 +284,10 @@ export const HomePage: React.FC = () => {
 
           {/* Interactive Research Laboratory */}
           {siteConfig.showLabSection && (
-            <aside className="space-y-5 rounded border border-[#D8D3C8] dark:border-[#2C333B] bg-[#FAF9F6] dark:bg-[#1C2128] p-6 lg:col-span-5">
+            <aside className="space-y-5 rounded border border-[#D8D3C8] dark:border-[#2C333B] bg-[#FAF9F6] dark:bg-[#1C2128] p-5 sm:p-6 lg:col-span-5">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E0D6] dark:border-[#2C333B] pb-3">
                 <div>
-                  <p className="font-mono text-xs text-[#78918A]">
+                  <p className="font-mono text-xs text-[#B8783A] dark:text-[#D49A5E]">
                     {lang === 'ar' ? 'مختبر تفاعلي' : 'Interactive Lab'}
                   </p>
                   <h3 className="text-base font-bold text-[#252B30] dark:text-[#EAE6DD]">
@@ -210,10 +305,10 @@ export const HomePage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setLabMode('servers')}
-                    className={`rounded-sm px-2.5 py-1 text-xs font-medium cursor-pointer transition-colors ${
+                    className={`min-h-[34px] rounded-sm px-2.5 py-1 text-xs font-medium cursor-pointer transition-all ${
                       labMode === 'servers'
-                        ? 'bg-[#40566B] text-white'
-                        : 'text-[#565F66] dark:text-[#A4AAB0]'
+                        ? 'bg-[#B8783A] text-white'
+                        : 'text-[#565F66] dark:text-[#A4AAB0] hover:text-[#252B30]'
                     }`}
                   >
                     {lang === 'ar' ? 'الخوادم' : 'Servers'}
@@ -221,10 +316,10 @@ export const HomePage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setLabMode('moore')}
-                    className={`rounded-sm px-2.5 py-1 text-xs font-medium cursor-pointer transition-colors ${
+                    className={`min-h-[34px] rounded-sm px-2.5 py-1 text-xs font-medium cursor-pointer transition-all ${
                       labMode === 'moore'
-                        ? 'bg-[#40566B] text-white'
-                        : 'text-[#565F66] dark:text-[#A4AAB0]'
+                        ? 'bg-[#B8783A] text-white'
+                        : 'text-[#565F66] dark:text-[#A4AAB0] hover:text-[#252B30]'
                     }`}
                   >
                     2ⁿ
@@ -245,7 +340,7 @@ export const HomePage: React.FC = () => {
                       <span className="text-[#565F66] dark:text-[#A4AAB0]">
                         {lang === 'ar' ? 'الحمل المطلوب' : 'Target Workload'}
                       </span>
-                      <span className="font-mono font-bold text-[#40566B] dark:text-[#C18B61] tabular-nums">
+                      <span className="font-mono font-bold text-[#B8783A] dark:text-[#D49A5E] tabular-nums">
                         {targetOpsMillions}M ssj_ops/s
                       </span>
                     </div>
@@ -256,7 +351,7 @@ export const HomePage: React.FC = () => {
                       value={targetOpsMillions}
                       onChange={(e) => setTargetOpsMillions(Number(e.target.value))}
                       aria-label={lang === 'ar' ? 'الحمل المطلوب بالمليون عملية في الثانية' : 'Target throughput'}
-                      className="w-full accent-[#40566B] cursor-pointer"
+                      className="w-full accent-[#B8783A] cursor-pointer"
                     />
                   </div>
 
@@ -266,15 +361,15 @@ export const HomePage: React.FC = () => {
                       <div className="font-mono text-base font-bold text-[#252B30] dark:text-[#EAE6DD] tabular-nums">
                         {legacyServersNeeded} {lang === 'ar' ? 'خوادم' : 'servers'}
                       </div>
-                      <div className="font-mono text-[11px] text-[#C18B61] tabular-nums">
+                      <div className="font-mono text-[11px] text-[#B8783A] dark:text-[#D49A5E] tabular-nums">
                         {legacyWatts.toLocaleString()} W
                       </div>
                     </div>
 
-                    <div className="rounded border border-[#40566B] bg-[#F5F3EE] dark:bg-[#14181D] p-3 space-y-1">
-                      <div className="font-semibold text-[#40566B] dark:text-[#C18B61]">R7615 (2023/2024)</div>
+                    <div className="rounded border border-[#B8783A]/60 dark:border-[#D49A5E]/50 bg-[#F5F3EE] dark:bg-[#14181D] p-3 space-y-1">
+                      <div className="font-semibold text-[#40566B] dark:text-[#D49A5E]">R7615 (2023/2024)</div>
                       <div className="font-mono text-base font-bold text-[#252B30] dark:text-[#EAE6DD] tabular-nums">
-                        {modernServersNeeded} {lang === 'ar' ? 'خادم' : 'servers'}
+                        {modernServersNeeded} {lang === 'ar' ? 'خادم' : 'server'}
                       </div>
                       <div className="font-mono text-[11px] text-[#78918A] font-semibold tabular-nums">
                         {modernWatts.toLocaleString()} W (-{powerReductionPct}%)
@@ -295,7 +390,7 @@ export const HomePage: React.FC = () => {
                       <span className="text-[#565F66] dark:text-[#A4AAB0]">
                         {lang === 'ar' ? 'المدة الزمنية' : 'Elapsed Horizon'}
                       </span>
-                      <span className="font-mono font-semibold text-[#40566B] dark:text-[#C18B61] tabular-nums">
+                      <span className="font-mono font-semibold text-[#B8783A] dark:text-[#D49A5E] tabular-nums">
                         {cycles * 2} {lang === 'ar' ? 'سنة' : 'Years'} ({cycles} {lang === 'ar' ? 'دورات' : 'cycles'})
                       </span>
                     </div>
@@ -306,7 +401,7 @@ export const HomePage: React.FC = () => {
                       value={cycles}
                       onChange={(e) => setCycles(Number(e.target.value))}
                       aria-label={lang === 'ar' ? 'دورات تضاعف قانون مور' : 'Moore doubling cycles'}
-                      className="w-full accent-[#40566B] cursor-pointer"
+                      className="w-full accent-[#B8783A] cursor-pointer"
                     />
                     <div className="flex items-baseline justify-between border-t border-[#E5E0D6] dark:border-[#2C333B] pt-3">
                       <span className="text-xs text-[#565F66] dark:text-[#A4AAB0]">
@@ -321,7 +416,7 @@ export const HomePage: React.FC = () => {
               )}
 
               <div className="border-t border-[#E5E0D6] dark:border-[#2C333B] pt-3 text-[11px] leading-relaxed text-[#565F66] dark:text-[#A4AAB0]">
-                <span className="font-semibold text-[#40566B] dark:text-[#C18B61]">
+                <span className="font-semibold text-[#B8783A] dark:text-[#D49A5E]">
                   {lang === 'ar' ? 'مرجع الحسابات: ' : 'Calculation Basis: '}
                 </span>
                 {labMode === 'servers'
@@ -331,13 +426,13 @@ export const HomePage: React.FC = () => {
             </aside>
           )}
         </div>
-      </section>
+      </MotionSection>
 
-      {/* Scientific Empirical Baseline Table */}
+      {/* Scientific Empirical Baseline Table (Zoomable) */}
       {siteConfig.showBaselineTable && (
-        <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-4">
+        <MotionSection className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-4">
           <div className="space-y-1">
-            <p className="font-mono text-xs text-[#40566B] dark:text-[#C18B61]">
+            <p className="font-mono text-xs text-[#B8783A] dark:text-[#D49A5E]">
               {lang === 'ar' ? 'الجدول 0.1' : 'Table 0.1'}
             </p>
             <h2 className="text-xl font-bold text-[#252B30] dark:text-[#EAE6DD]">
@@ -347,44 +442,54 @@ export const HomePage: React.FC = () => {
             </h2>
           </div>
 
-          <div className="overflow-x-auto rounded border border-[#D8D3C8] dark:border-[#2C333B] bg-[#FAF9F6] dark:bg-[#1C2128]">
-            <table className="w-full min-w-[680px] text-start text-sm">
-              <thead className="border-b border-[#D8D3C8] dark:border-[#2C333B] bg-[#ECE9E2] dark:bg-[#14181D] text-xs text-[#565F66] dark:text-[#A4AAB0]">
-                <tr>
-                  <th className="px-5 py-3 text-start font-semibold">
-                    {lang === 'ar' ? 'المؤشر العلمي' : 'Scientific Indicator'}
-                  </th>
-                  <th className="px-5 py-3 text-start font-semibold">
-                    {lang === 'ar' ? 'القيمة الموثقة' : 'Verified Value'}
-                  </th>
-                  <th className="px-5 py-3 text-start font-semibold">
-                    {lang === 'ar' ? 'طبيعة البيانات' : 'Data Classification'}
-                  </th>
-                  <th className="px-5 py-3 text-start font-semibold">
-                    {lang === 'ar' ? 'المرجع الرئيسي' : 'Primary Source'}
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#E5E0D6] dark:divide-[#252B33]">
-                {baselineTable.map((row, i) => (
-                  <tr key={i} className="hover:bg-[#F5F3EE] dark:hover:bg-[#232932]">
-                    <td className="px-5 py-3.5 font-medium text-[#252B30] dark:text-[#EAE6DD]">
-                      {t(row.indicator, lang)}
-                    </td>
-                    <td className="px-5 py-3.5 font-mono text-xs font-semibold tabular-nums text-[#40566B] dark:text-[#C18B61]">
-                      {row.value}
-                    </td>
-                    <td className="px-5 py-3.5 text-xs text-[#78918A] font-medium">
-                      {t(row.classification, lang)}
-                    </td>
-                    <td className="px-5 py-3.5 text-xs text-[#565F66] dark:text-[#A4AAB0]">
-                      {row.source}
-                    </td>
+          <ZoomableBox
+            subtitle={lang === 'ar' ? 'الجدول 0.1 · البيانات المرجعية' : 'Table 0.1 · Empirical Metrics'}
+            title={
+              lang === 'ar'
+                ? 'المؤشرات المرجعية الأساسية للدراسة ومصادرها'
+                : 'Core Empirical Baseline Metrics & Sources'
+            }
+            buttonLabel={lang === 'ar' ? 'تكبير الجدول' : 'Expand Table'}
+          >
+            <div className="overflow-x-auto rounded border border-[#D8D3C8] dark:border-[#2C333B] bg-[#FAF9F6] dark:bg-[#1C2128]">
+              <table className="w-full min-w-[660px] text-start text-xs sm:text-sm">
+                <thead className="border-b border-[#D8D3C8] dark:border-[#2C333B] bg-[#ECE9E2] dark:bg-[#14181D] text-xs text-[#565F66] dark:text-[#A4AAB0]">
+                  <tr>
+                    <th className="px-4 sm:px-5 py-3 text-start font-semibold">
+                      {lang === 'ar' ? 'المؤشر العلمي' : 'Scientific Indicator'}
+                    </th>
+                    <th className="px-4 sm:px-5 py-3 text-start font-semibold">
+                      {lang === 'ar' ? 'القيمة الموثقة' : 'Verified Value'}
+                    </th>
+                    <th className="px-4 sm:px-5 py-3 text-start font-semibold">
+                      {lang === 'ar' ? 'طبيعة البيانات' : 'Data Classification'}
+                    </th>
+                    <th className="px-4 sm:px-5 py-3 text-start font-semibold">
+                      {lang === 'ar' ? 'المرجع الرئيسي' : 'Primary Source'}
+                    </th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody className="divide-y divide-[#E5E0D6] dark:divide-[#252B33]">
+                  {baselineTable.map((row, i) => (
+                    <tr key={i} className="hover:bg-[#F5F3EE] dark:hover:bg-[#232932]">
+                      <td className="px-4 sm:px-5 py-3.5 font-medium text-[#252B30] dark:text-[#EAE6DD]">
+                        {t(row.indicator, lang)}
+                      </td>
+                      <td className="px-4 sm:px-5 py-3.5 font-mono text-xs font-semibold tabular-nums text-[#B8783A] dark:text-[#D49A5E]">
+                        {row.value}
+                      </td>
+                      <td className="px-4 sm:px-5 py-3.5 text-xs text-[#78918A] font-medium">
+                        {t(row.classification, lang)}
+                      </td>
+                      <td className="px-4 sm:px-5 py-3.5 text-xs text-[#565F66] dark:text-[#A4AAB0]">
+                        {row.source}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </ZoomableBox>
 
           <SourceReferenceBar
             sources={[
@@ -394,74 +499,194 @@ export const HomePage: React.FC = () => {
               { label: 'IEEE Moore (1965)', url: 'https://ieeexplore.ieee.org/document/4785860' },
             ]}
           />
-        </section>
+        </MotionSection>
       )}
 
-      {/* Structured Five Research Chapters Index */}
+      {/* Interactive Five Research Chapters Index */}
       {visibleChapters.length > 0 && (
-        <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-6">
-          <div className="flex flex-col gap-2 border-b border-[#D8D3C8] dark:border-[#2C333B] pb-4 sm:flex-row sm:items-end sm:justify-between">
+        <MotionSection id="section-index" className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-6">
+          <div className="flex flex-col gap-3 border-b border-[#D8D3C8] dark:border-[#2C333B] pb-4 lg:flex-row lg:items-end lg:justify-between">
             <div>
-              <p className="font-mono text-xs text-[#40566B] dark:text-[#C18B61]">
-                {lang === 'ar' ? 'ملخص المحاور البحثية الخمسة' : 'Monograph Structure'}
+              <p className="font-mono text-xs font-semibold text-[#B8783A] dark:text-[#D49A5E]">
+                {lang === 'ar' ? 'فهرس البحث التفاعلي' : 'Interactive Monograph Index'}
               </p>
               <h2 className="mt-1 text-2xl font-bold text-[#252B30] dark:text-[#EAE6DD]">
-                {lang === 'ar' ? 'فهرس المحاور الخمسة للمشروع الأول' : 'The Five Research Chapters'}
+                {lang === 'ar' ? 'استكشف محاور البحث وأقسامه' : 'Explore Chapters, Metrics & Reflections'}
               </h2>
             </div>
-            <span className="text-xs text-[#565F66] dark:text-[#A4AAB0]">
-              {lang === 'ar' ? siteConfig.teamNameAr : siteConfig.teamNameEn}
-            </span>
+
+            {/* Interactive Filter Tabs + Quick Keyword Filter */}
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+              <div className="inline-flex items-center gap-1 rounded border border-[#D8D3C8] dark:border-[#2C333B] bg-[#FAF9F6] dark:bg-[#1C2128] p-1">
+                <Filter className="mx-1.5 h-3.5 w-3.5 text-[#B8783A] dark:text-[#D49A5E] shrink-0" />
+                {(
+                  [
+                    { id: 'all', label: { ar: 'الكل', en: 'All' } },
+                    { id: 'silicon', label: { ar: 'السيليكون والفيزياء', en: 'Silicon & Physics' } },
+                    { id: 'systems', label: { ar: 'الخوادم والسحابة', en: 'Servers & AI' } },
+                  ] as const
+                ).map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setIndexFilter(tab.id)}
+                    className={`min-h-[34px] rounded-sm px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                      indexFilter === tab.id
+                        ? 'bg-[#B8783A] text-white'
+                        : 'text-[#565F66] dark:text-[#A4AAB0] hover:text-[#252B30] dark:hover:text-[#EAE6DD]'
+                    }`}
+                  >
+                    {tab.label[lang]}
+                  </button>
+                ))}
+              </div>
+
+              <div className="relative">
+                <Search className="pointer-events-none absolute top-1/2 start-3 h-3.5 w-3.5 -translate-y-1/2 text-[#565F66] dark:text-[#A4AAB0]" />
+                <input
+                  type="search"
+                  value={indexQuery}
+                  onChange={(e) => setIndexQuery(e.target.value)}
+                  placeholder={lang === 'ar' ? 'تصفية الفهرس...' : 'Filter index...'}
+                  aria-label={lang === 'ar' ? 'تصفية فهرس البحث' : 'Filter research index'}
+                  className="min-h-[40px] w-full sm:w-48 rounded border border-[#D8D3C8] dark:border-[#2C333B] bg-[#FAF9F6] dark:bg-[#1C2128] ps-8 pe-3 text-xs text-[#252B30] dark:text-[#EAE6DD] placeholder:text-[#788088] focus:border-[#B8783A] focus:outline-none"
+                />
+              </div>
+            </div>
           </div>
 
           <div className="divide-y divide-[#D8D3C8] dark:divide-[#2C333B] rounded border border-[#D8D3C8] dark:border-[#2C333B] bg-[#FAF9F6] dark:bg-[#1C2128]">
-            {visibleChapters.map((cid, index) => {
-              const chapter = siteConfig.chapters[cid];
-              const author = siteConfig.members.find((m) => m.chapterId === cid);
-              const sectionNum = String(index + 1).padStart(2, '0');
+            {filteredChapters.length === 0 ? (
+              <div className="p-8 text-center text-xs text-[#565F66] dark:text-[#A4AAB0]">
+                {lang === 'ar'
+                  ? 'لا توجد محاور مطابقة لعبارة البحث في الفهرس.'
+                  : 'No chapters match your current index filter.'}
+              </div>
+            ) : (
+              filteredChapters.map((cid) => {
+                const index = visibleChapters.indexOf(cid);
+                const chapter = siteConfig.chapters[cid];
+                const author = siteConfig.members.find((m) => m.chapterId === cid);
+                const meta = chapterMeta[cid];
+                const sectionNum = String(index + 1).padStart(2, '0');
+                const isExpanded = expandedChapter === cid;
 
-              return (
-                <div
-                  key={cid}
-                  className="grid items-center gap-4 p-5 sm:p-6 md:grid-cols-12"
-                >
-                  <div className="md:col-span-3 space-y-1">
-                    <span className="font-mono text-xs font-semibold text-[#C18B61]">
-                      {lang === 'ar' ? `المحور ${sectionNum}` : `Chapter ${sectionNum}`}
-                      {author
-                        ? ` · ${lang === 'ar' ? `إعداد: ${author.nameAr}` : `By: ${author.nameEn}`}`
-                        : ''}
-                    </span>
-                    <p className="text-xs font-medium text-[#40566B] dark:text-[#78918A]">
-                      {chapter.subtitle[lang]}
-                    </p>
-                  </div>
+                return (
+                  <div key={cid} className="transition-colors hover:bg-[#F5F3EE]/60 dark:hover:bg-[#202630]">
+                    <div className="grid items-center gap-4 p-4 sm:p-6 md:grid-cols-12">
+                      <div className="md:col-span-3 space-y-1">
+                        <span className="font-mono text-xs font-semibold text-[#B8783A] dark:text-[#D49A5E]">
+                          {lang === 'ar' ? `المحور ${sectionNum}` : `Chapter ${sectionNum}`}
+                          {author
+                            ? ` · ${lang === 'ar' ? `إعداد: ${author.nameAr}` : `By: ${author.nameEn}`}`
+                            : ''}
+                        </span>
+                        <p className="text-xs font-medium text-[#40566B] dark:text-[#78918A]">
+                          {chapter.subtitle[lang]}
+                        </p>
+                      </div>
 
-                  <div className="md:col-span-7 space-y-1">
-                    <h3 className="text-base font-bold text-[#252B30] dark:text-[#EAE6DD]">
-                      {chapter.title[lang]}
-                    </h3>
-                    <p className="text-xs leading-relaxed text-[#565F66] dark:text-[#A4AAB0]">
-                      {chapter.deliverables[lang]}
-                    </p>
-                  </div>
+                      <div className="md:col-span-6 space-y-1">
+                        <h3 className="text-base font-bold text-[#252B30] dark:text-[#EAE6DD]">
+                          {chapter.title[lang]}
+                        </h3>
+                        <p className="text-xs leading-relaxed text-[#565F66] dark:text-[#A4AAB0]">
+                          {chapter.deliverables[lang]}
+                        </p>
+                      </div>
 
-                  <div className="md:col-span-2 md:text-end">
-                    <button
-                      type="button"
-                      onClick={() => navigateTo(cid)}
-                      className="inline-flex min-h-[40px] items-center gap-1.5 rounded border border-[#D8D3C8] dark:border-[#2C333B] bg-[#F5F3EE] dark:bg-[#14181D] px-3.5 py-2 text-xs font-semibold text-[#40566B] dark:text-[#EAE6DD] hover:border-[#40566B] cursor-pointer whitespace-nowrap"
-                    >
-                      <span>{lang === 'ar' ? 'فتح القسم' : 'Open Section'}</span>
-                      <ArrowIcon className="h-3.5 w-3.5" />
-                    </button>
+                      <div className="flex flex-wrap items-center gap-2 md:col-span-3 md:justify-end">
+                        <button
+                          type="button"
+                          onClick={() => setExpandedChapter(isExpanded ? null : cid)}
+                          aria-expanded={isExpanded}
+                          className="inline-flex min-h-[40px] items-center gap-1 rounded border border-[#D8D3C8] dark:border-[#2C333B] bg-[#F5F3EE] dark:bg-[#14181D] px-3 py-2 text-xs font-medium text-[#565F66] dark:text-[#B8BEC4] hover:border-[#B8783A] hover:text-[#252B30] dark:hover:text-[#EAE6DD] transition-all active:scale-[0.98] cursor-pointer whitespace-nowrap"
+                        >
+                          <span>{isExpanded ? (lang === 'ar' ? 'إخفاء' : 'Hide') : (lang === 'ar' ? 'معاينة' : 'Preview')}</span>
+                          {isExpanded ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => navigateTo(cid)}
+                          className="inline-flex min-h-[40px] items-center gap-1.5 rounded bg-[#40566B] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#B8783A] transition-all active:scale-[0.98] cursor-pointer whitespace-nowrap"
+                        >
+                          <span>{lang === 'ar' ? 'فتح القسم' : 'Open Section'}</span>
+                          <ArrowIcon className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    </div>
+
+                    {isExpanded && (
+                      <div className="border-t border-[#E5E0D6] dark:border-[#252B33] bg-[#ECE9E2]/45 dark:bg-[#14181D]/65 px-4 py-4 sm:px-6">
+                        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                          <div className="space-y-1.5">
+                            <p className="font-mono text-[11px] font-semibold text-[#B8783A] dark:text-[#D49A5E]">
+                              {lang === 'ar' ? 'أبرز محاور ومؤشرات القسم:' : 'Key Topics & Documented Highlight:'}{' '}
+                              <span dir="ltr" className="text-[#40566B] dark:text-[#EAE6DD]">
+                                {meta.keyMetric[lang]}
+                              </span>
+                            </p>
+                            <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-[#565F66] dark:text-[#B8BEC4]">
+                              {meta.takeaways[lang].map((point, i) => (
+                                <li key={i} className="inline-flex items-center gap-1.5">
+                                  <span className="font-mono text-[#B8783A] dark:text-[#D49A5E]">•</span>
+                                  <span>{point}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={() => navigateTo(cid)}
+                            className="self-start sm:self-center text-xs font-semibold text-[#B8783A] dark:text-[#D49A5E] hover:underline whitespace-nowrap cursor-pointer"
+                          >
+                            {lang === 'ar' ? 'الانتقال الكامل للمحور ←' : 'Go to Full Chapter →'}
+                          </button>
+                        </div>
+                      </div>
+                    )}
                   </div>
-                </div>
-              );
-            })}
+                );
+              })
+            )}
           </div>
-        </section>
+
+          {/* Interactive Anchor Bar to Research Reflections & Closing */}
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded border border-[#D8D3C8] dark:border-[#2C333B] bg-[#FAF9F6] dark:bg-[#1C2128] px-4 py-3 text-xs">
+            <span className="font-semibold text-[#40566B] dark:text-[#D49A5E]">
+              {lang === 'ar' ? 'انتقال سريع لأقسام التقييم والخاتمة:' : 'Quick Jump to Reflections & Closing:'}
+            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => scrollToSection('section-challenges')}
+                className="min-h-[36px] rounded border border-[#D8D3C8] dark:border-[#2C333B] bg-[#F5F3EE] dark:bg-[#14181D] px-3 py-1.5 font-medium text-[#252B30] dark:text-[#EAE6DD] hover:border-[#B8783A] transition-colors cursor-pointer whitespace-nowrap"
+              >
+                {lang === 'ar' ? 'التحديات التي واجهتنا' : 'Challenges Faced'}
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollToSection('section-learnings')}
+                className="min-h-[36px] rounded border border-[#D8D3C8] dark:border-[#2C333B] bg-[#F5F3EE] dark:bg-[#14181D] px-3 py-1.5 font-medium text-[#252B30] dark:text-[#EAE6DD] hover:border-[#B8783A] transition-colors cursor-pointer whitespace-nowrap"
+              >
+                {lang === 'ar' ? 'ما الذي تعلمناه؟' : 'What We Learned'}
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollToSection('section-conclusion')}
+                className="min-h-[36px] rounded bg-[#B8783A]/15 border border-[#B8783A]/50 px-3 py-1.5 font-semibold text-[#B8783A] dark:text-[#D49A5E] hover:bg-[#B8783A] hover:text-white transition-colors cursor-pointer whitespace-nowrap"
+              >
+                {lang === 'ar' ? 'رأي فريق البحث والخاتمة' : 'Team Opinion & Closing'}
+              </button>
+            </div>
+          </div>
+        </MotionSection>
       )}
+
+      {/* Three New Academic Sections: Challenges, Learnings & Team Conclusion */}
+      <ResearchReflectionsSection />
 
       {/* Custom CMS Sections placed on Homepage */}
       <CustomSectionsRenderer placement="home" />

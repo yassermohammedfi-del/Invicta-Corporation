@@ -10,11 +10,13 @@ import {
   VacuumTubeDiagram,
 } from '../components/TechnicalDiagrams.tsx';
 import { SourceReferenceBar } from '../components/SourceReferenceBar.tsx';
+import { MotionSection } from '../components/MotionSection.tsx';
+import { ZoomableBox } from '../components/ZoomableBox.tsx';
+import { ChapterSequentialFooter, ChapterTopBar } from '../components/ChapterNavigation.tsx';
 
 export const EvolutionPage: React.FC = () => {
   const { lang, siteConfig, resolveImage } = useApp();
   const [selectedEraId, setSelectedEraId] = useState<string>(PROCESSOR_ERAS[0].id);
-  const author = siteConfig.members.find((m) => m.chapterId === 'evolution');
 
   const selectedEra =
     PROCESSOR_ERAS.find((era) => era.id === selectedEraId) ?? PROCESSOR_ERAS[0];
@@ -22,20 +24,8 @@ export const EvolutionPage: React.FC = () => {
   return (
     <div className="mx-auto max-w-7xl space-y-16 px-4 py-12 sm:px-6 lg:px-8">
       {/* Editorial Section Header */}
-      <header className="space-y-3 border-b border-[#D8D3C8] dark:border-[#2C333B] pb-8">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <span className="font-mono text-xs font-semibold text-[#C18B61]">
-            {lang === 'ar' ? 'المحور البحثي 01' : 'Research Chapter 01'}
-          </span>
-          {author && (
-            <div className="inline-flex items-center gap-2 rounded border border-[#D8D3C8] dark:border-[#2C333B] bg-[#FAF9F6] dark:bg-[#1C2128] px-3 py-1.5 text-xs">
-              <span className="font-mono text-[#78918A]">{author.catalogCode}</span>
-              <span className="font-bold text-[#252B30] dark:text-[#EAE6DD]">
-                {lang === 'ar' ? `إعداد الطالب: ${author.nameAr}` : `Prepared by: ${author.nameEn}`}
-              </span>
-            </div>
-          )}
-        </div>
+      <header className="space-y-4 border-b border-[#D8D3C8] dark:border-[#2C333B] pb-8">
+        <ChapterTopBar chapterId="evolution" />
         <h1 className="text-balance text-3xl font-bold text-[#252B30] dark:text-[#EAE6DD] sm:text-4xl">
           {siteConfig.chapters.evolution.title[lang]}
         </h1>
@@ -87,7 +77,7 @@ export const EvolutionPage: React.FC = () => {
                     type="button"
                     aria-selected={active}
                     onClick={() => setSelectedEraId(era.id)}
-                    className={`flex min-h-[52px] w-full items-start justify-between gap-3 p-3.5 sm:p-4 text-start transition-colors cursor-pointer ${
+                    className={`flex min-h-[52px] w-full items-start justify-between gap-3 p-3.5 sm:p-4 text-start transition-all active:scale-[0.99] cursor-pointer ${
                       active
                         ? 'bg-[#40566B] text-white'
                         : 'hover:bg-[#ECE9E2] dark:hover:bg-[#232932] text-[#252B30] dark:text-[#EAE6DD]'
@@ -185,9 +175,9 @@ export const EvolutionPage: React.FC = () => {
       </section>
 
       {/* Cross-Era Scientific Comparison Table */}
-      <section className="space-y-5 border-t border-[#D8D3C8] dark:border-[#2C333B] pt-12">
+      <MotionSection className="space-y-5 border-t border-[#D8D3C8] dark:border-[#2C333B] pt-12">
         <div className="space-y-1">
-          <p className="font-mono text-xs text-[#40566B] dark:text-[#C18B61]">
+          <p className="font-mono text-xs text-[#B8783A] dark:text-[#D49A5E]">
             {lang === 'ar' ? 'الجدول 1.1' : 'Table 1.1'}
           </p>
           <h2 className="text-xl font-bold text-[#252B30] dark:text-[#EAE6DD]">
@@ -197,47 +187,57 @@ export const EvolutionPage: React.FC = () => {
           </h2>
         </div>
 
-        <div className="overflow-x-auto rounded border border-[#D8D3C8] dark:border-[#2C333B] bg-[#FAF9F6] dark:bg-[#1C2128]">
-          <table className="w-full min-w-[880px] text-start text-sm">
-            <thead className="border-b border-[#D8D3C8] dark:border-[#2C333B] bg-[#ECE9E2] dark:bg-[#14181D] text-xs text-[#565F66] dark:text-[#A4AAB0]">
-              <tr>
-                <th className="px-4 py-3 text-start font-semibold">{lang === 'ar' ? 'الحقبة' : 'Era'}</th>
-                <th className="px-4 py-3 text-start font-semibold">{lang === 'ar' ? 'النظام المرجعي' : 'Reference System'}</th>
-                <th className="px-4 py-3 text-start font-semibold">{lang === 'ar' ? 'الحجم الفيزيائي / الدقة' : 'Physical Size / Node'}</th>
-                <th className="px-4 py-3 text-start font-semibold">{lang === 'ar' ? 'الكثافة / المفاتيح' : 'Switch Count'}</th>
-                <th className="px-4 py-3 text-start font-semibold">{lang === 'ar' ? 'القدرة (W)' : 'Power (W)'}</th>
-                <th className="px-4 py-3 text-start font-semibold">{lang === 'ar' ? 'الطاقة لكل عملية' : 'Energy / Operation'}</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#E5E0D6] dark:divide-[#252B33]">
-              {PROCESSOR_ERAS.map((era) => (
-                <tr key={era.id} className="hover:bg-[#F5F3EE] dark:hover:bg-[#232932]">
-                  <td className="px-4 py-3.5 font-semibold text-[#252B30] dark:text-[#EAE6DD] whitespace-nowrap">
-                    {era.period} · {t(era.title, lang)}
-                  </td>
-                  <td className="px-4 py-3.5 text-xs text-[#565F66] dark:text-[#B8BEC4]">
-                    {era.representativeSystem}
-                  </td>
-                  <td className="px-4 py-3.5 font-mono text-xs tabular-nums text-[#565F66] dark:text-[#A4AAB0]">
-                    {era.physicalFootprint}
-                  </td>
-                  <td className="px-4 py-3.5 font-mono text-xs tabular-nums text-[#252B30] dark:text-[#EAE6DD]">
-                    {era.transistorOrSwitchCount}
-                  </td>
-                  <td className="px-4 py-3.5 font-mono text-xs tabular-nums text-[#40566B] dark:text-[#C18B61]">
-                    {era.powerDraw}
-                  </td>
-                  <td className="px-4 py-3.5 text-xs leading-relaxed text-[#252B30] dark:text-[#EAE6DD]">
-                    {t(era.energyPerComputation, lang)}
-                  </td>
+        <ZoomableBox
+          subtitle={lang === 'ar' ? 'الجدول 1.1' : 'Table 1.1'}
+          title={
+            lang === 'ar'
+              ? 'جدول المقارنة التاريخية للحجم والأداء والطاقة لكل عملية حسابية'
+              : 'Cross-Era Comparison of Physical Footprint, Performance & Energy per Operation'
+          }
+          buttonLabel={lang === 'ar' ? 'تكبير الجدول' : 'Expand Table'}
+        >
+          <div className="overflow-x-auto rounded border border-[#D8D3C8] dark:border-[#2C333B] bg-[#FAF9F6] dark:bg-[#1C2128]">
+            <table className="w-full min-w-[820px] text-start text-xs sm:text-sm">
+              <thead className="border-b border-[#D8D3C8] dark:border-[#2C333B] bg-[#ECE9E2] dark:bg-[#14181D] text-xs text-[#565F66] dark:text-[#A4AAB0]">
+                <tr>
+                  <th className="px-4 py-3 text-start font-semibold">{lang === 'ar' ? 'الحقبة' : 'Era'}</th>
+                  <th className="px-4 py-3 text-start font-semibold">{lang === 'ar' ? 'النظام المرجعي' : 'Reference System'}</th>
+                  <th className="px-4 py-3 text-start font-semibold">{lang === 'ar' ? 'الحجم الفيزيائي / الدقة' : 'Physical Size / Node'}</th>
+                  <th className="px-4 py-3 text-start font-semibold">{lang === 'ar' ? 'الكثافة / المفاتيح' : 'Switch Count'}</th>
+                  <th className="px-4 py-3 text-start font-semibold">{lang === 'ar' ? 'القدرة (W)' : 'Power (W)'}</th>
+                  <th className="px-4 py-3 text-start font-semibold">{lang === 'ar' ? 'الطاقة لكل عملية' : 'Energy / Operation'}</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody className="divide-y divide-[#E5E0D6] dark:divide-[#252B33]">
+                {PROCESSOR_ERAS.map((era) => (
+                  <tr key={era.id} className="hover:bg-[#F5F3EE] dark:hover:bg-[#232932]">
+                    <td className="px-4 py-3.5 font-semibold text-[#252B30] dark:text-[#EAE6DD] whitespace-nowrap">
+                      {era.period} · {t(era.title, lang)}
+                    </td>
+                    <td className="px-4 py-3.5 text-xs text-[#565F66] dark:text-[#B8BEC4]">
+                      {era.representativeSystem}
+                    </td>
+                    <td className="px-4 py-3.5 font-mono text-xs tabular-nums text-[#565F66] dark:text-[#A4AAB0]">
+                      {era.physicalFootprint}
+                    </td>
+                    <td className="px-4 py-3.5 font-mono text-xs tabular-nums text-[#252B30] dark:text-[#EAE6DD]">
+                      {era.transistorOrSwitchCount}
+                    </td>
+                    <td className="px-4 py-3.5 font-mono text-xs tabular-nums text-[#B8783A] dark:text-[#D49A5E]">
+                      {era.powerDraw}
+                    </td>
+                    <td className="px-4 py-3.5 text-xs leading-relaxed text-[#252B30] dark:text-[#EAE6DD]">
+                      {t(era.energyPerComputation, lang)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </ZoomableBox>
 
         {/* Explicit Methodological Distinction: Historical Facts vs. Engineering Estimates */}
-        <div className="rounded border-s-4 border-[#40566B] bg-[#FAF9F6] dark:bg-[#1C2128] p-4 sm:p-5 text-xs leading-7 text-[#565F66] dark:text-[#B8BEC4] space-y-1.5">
+        <div className="rounded border border-[#D8D3C8] dark:border-[#2C333B] border-t-2 border-t-[#B8783A] dark:border-t-[#D49A5E] bg-[#FAF9F6] dark:bg-[#1C2128] p-4 sm:p-5 text-xs leading-7 text-[#565F66] dark:text-[#B8BEC4] space-y-1.5">
           <p className="font-bold text-[#252B30] dark:text-[#EAE6DD]">
             {lang === 'ar'
               ? 'منهجية التحقق العلمي: التمييز بين الحقائق التاريخية الموثقة والتقديرات الهندسية'
@@ -259,7 +259,9 @@ export const EvolutionPage: React.FC = () => {
             { label: 'SPECpower_ssj2008', url: 'https://www.spec.org/power_ssj2008/results/power_ssj2008.html' },
           ]}
         />
-      </section>
+      </MotionSection>
+
+      <ChapterSequentialFooter chapterId="evolution" />
     </div>
   );
 };

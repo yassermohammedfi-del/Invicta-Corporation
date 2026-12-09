@@ -21,6 +21,9 @@ import {
 import { VisualFrame } from '../components/VisualFrame.tsx';
 import { DataCenterPueDiagram } from '../components/TechnicalDiagrams.tsx';
 import { SourceReferenceBar } from '../components/SourceReferenceBar.tsx';
+import { MotionSection } from '../components/MotionSection.tsx';
+import { ZoomableBox } from '../components/ZoomableBox.tsx';
+import { ChapterSequentialFooter, ChapterTopBar } from '../components/ChapterNavigation.tsx';
 
 interface SurveySummary {
   totalResponses: number;
@@ -57,7 +60,6 @@ const SERVICE_LABELS: Record<string, { ar: string; en: string }> = {
 
 export const DigitalDemandPage: React.FC = () => {
   const { lang, siteConfig, resolveImage } = useApp();
-  const author = siteConfig.members.find((m) => m.chapterId === 'demand');
   const { user, loading: authLoading, authError, signInWithGoogle, logout, getIdToken } = useAuth();
 
   const [summary, setSummary] = useState<SurveySummary | null>(null);
@@ -256,20 +258,8 @@ export const DigitalDemandPage: React.FC = () => {
   return (
     <div className="mx-auto max-w-7xl space-y-16 px-4 py-12 sm:px-6 lg:px-8">
       {/* Header */}
-      <header className="space-y-3 border-b border-[#D8D3C8] dark:border-[#2C333B] pb-8">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <span className="font-mono text-xs font-semibold text-[#C18B61]">
-            {lang === 'ar' ? 'المحور البحثي 03' : 'Research Chapter 03'}
-          </span>
-          {author && (
-            <div className="inline-flex items-center gap-2 rounded border border-[#D8D3C8] dark:border-[#2C333B] bg-[#FAF9F6] dark:bg-[#1C2128] px-3 py-1.5 text-xs">
-              <span className="font-mono text-[#78918A]">{author.catalogCode}</span>
-              <span className="font-bold text-[#252B30] dark:text-[#EAE6DD]">
-                {lang === 'ar' ? `إعداد الطالب: ${author.nameAr}` : `Prepared by: ${author.nameEn}`}
-              </span>
-            </div>
-          )}
-        </div>
+      <header className="space-y-4 border-b border-[#D8D3C8] dark:border-[#2C333B] pb-8">
+        <ChapterTopBar chapterId="demand" />
         <h1 className="text-balance text-3xl font-bold text-[#252B30] dark:text-[#EAE6DD] sm:text-4xl">
           {siteConfig.chapters.demand.title[lang]}
         </h1>
@@ -349,36 +339,46 @@ export const DigitalDemandPage: React.FC = () => {
             </h2>
           </div>
 
-          <div className="overflow-x-auto rounded border border-[#D8D3C8] dark:border-[#2C333B] bg-[#FAF9F6] dark:bg-[#1C2128]">
-            <table className="w-full min-w-[600px] text-start text-xs sm:text-sm">
-              <thead className="border-b border-[#D8D3C8] dark:border-[#2C333B] bg-[#ECE9E2] dark:bg-[#14181D] text-xs text-[#565F66] dark:text-[#A4AAB0]">
-                <tr>
-                  <th className="px-4 py-3 text-start font-semibold">{lang === 'ar' ? 'المؤشر' : 'Metric'}</th>
-                  <th className="px-4 py-3 text-start font-semibold">2010</th>
-                  <th className="px-4 py-3 text-start font-semibold">2023–2025 / 2030</th>
-                  <th className="px-4 py-3 text-start font-semibold">{lang === 'ar' ? 'التصنيف والمصدر' : 'Type & Source'}</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#E5E0D6] dark:divide-[#252B33]">
-                {demandComparisonRows.map((row, idx) => (
-                  <tr key={idx}>
-                    <td className="px-4 py-3 font-medium text-[#252B30] dark:text-[#EAE6DD]">
-                      {row.metric[lang]}
-                    </td>
-                    <td className="px-4 py-3 font-mono text-xs tabular-nums text-[#565F66] dark:text-[#A4AAB0]">
-                      {row.y2010}
-                    </td>
-                    <td className="px-4 py-3 font-mono text-xs font-semibold tabular-nums text-[#40566B] dark:text-[#C18B61]">
-                      {row.y2024}
-                    </td>
-                    <td className="px-4 py-3 text-xs text-[#565F66] dark:text-[#A4AAB0]">
-                      <span className="font-medium text-[#78918A]">{row.nature[lang]}</span> · {row.source}
-                    </td>
+          <ZoomableBox
+            subtitle={lang === 'ar' ? 'الجدول 3.1' : 'Table 3.1'}
+            title={
+              lang === 'ar'
+                ? 'مقارنة مؤشرات الطلب الرقمي والطاقة بين 2010 و2024–2025'
+                : 'Digital Demand & Data Center Energy: 2010 vs. 2024–2025'
+            }
+            buttonLabel={lang === 'ar' ? 'تكبير الجدول' : 'Expand Table'}
+          >
+            <div className="overflow-x-auto rounded border border-[#D8D3C8] dark:border-[#2C333B] bg-[#FAF9F6] dark:bg-[#1C2128]">
+              <table className="w-full min-w-[600px] text-start text-xs sm:text-sm">
+                <thead className="border-b border-[#D8D3C8] dark:border-[#2C333B] bg-[#ECE9E2] dark:bg-[#14181D] text-xs text-[#565F66] dark:text-[#A4AAB0]">
+                  <tr>
+                    <th className="px-4 py-3 text-start font-semibold">{lang === 'ar' ? 'المؤشر' : 'Metric'}</th>
+                    <th className="px-4 py-3 text-start font-semibold">2010</th>
+                    <th className="px-4 py-3 text-start font-semibold">2023–2025 / 2030</th>
+                    <th className="px-4 py-3 text-start font-semibold">{lang === 'ar' ? 'التصنيف والمصدر' : 'Type & Source'}</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody className="divide-y divide-[#E5E0D6] dark:divide-[#252B33]">
+                  {demandComparisonRows.map((row, idx) => (
+                    <tr key={idx}>
+                      <td className="px-4 py-3 font-medium text-[#252B30] dark:text-[#EAE6DD]">
+                        {row.metric[lang]}
+                      </td>
+                      <td className="px-4 py-3 font-mono text-xs tabular-nums text-[#565F66] dark:text-[#A4AAB0]">
+                        {row.y2010}
+                      </td>
+                      <td className="px-4 py-3 font-mono text-xs font-semibold tabular-nums text-[#B8783A] dark:text-[#D49A5E]">
+                        {row.y2024}
+                      </td>
+                      <td className="px-4 py-3 text-xs text-[#565F66] dark:text-[#A4AAB0]">
+                        <span className="font-medium text-[#78918A]">{row.nature[lang]}</span> · {row.source}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </ZoomableBox>
 
           <SourceReferenceBar
             sources={[
@@ -392,98 +392,118 @@ export const DigitalDemandPage: React.FC = () => {
       </section>
 
       {/* Scientific Figures 3.1 & 3.2 */}
-      <section className="grid gap-8 lg:grid-cols-2">
-        <figure className="space-y-4 rounded border border-[#D8D3C8] dark:border-[#2C333B] bg-[#FAF9F6] dark:bg-[#1C2128] p-4 sm:p-6">
-          <div>
-            <p className="font-mono text-xs text-[#40566B] dark:text-[#C18B61]">
-              {lang === 'ar' ? 'شكل 3.1' : 'Fig. 3.1'}
-            </p>
-            <h3 className="text-lg font-bold text-[#252B30] dark:text-[#EAE6DD]">
+      <MotionSection className="grid gap-8 lg:grid-cols-2">
+        <ZoomableBox
+          subtitle={lang === 'ar' ? 'شكل 3.1' : 'Fig. 3.1'}
+          title={
+            lang === 'ar'
+              ? 'استهلاك مراكز البيانات عالميًا (TWh) ومستخدمو الإنترنت (مليار)'
+              : 'Global Data Center Electricity (TWh) & Internet Users (Billions)'
+          }
+          buttonLabel={lang === 'ar' ? 'تكبير الرسم' : 'Expand Chart'}
+        >
+          <figure className="space-y-4 rounded border border-[#D8D3C8] dark:border-[#2C333B] bg-[#FAF9F6] dark:bg-[#1C2128] p-4 sm:p-6">
+            <div>
+              <p className="font-mono text-xs text-[#B8783A] dark:text-[#D49A5E]">
+                {lang === 'ar' ? 'شكل 3.1' : 'Fig. 3.1'}
+              </p>
+              <h3 className="text-lg font-bold text-[#252B30] dark:text-[#EAE6DD]">
+                {lang === 'ar'
+                  ? 'استهلاك مراكز البيانات عالميًا (TWh) ومستخدمو الإنترنت (مليار)'
+                  : 'Global Data Center Electricity (TWh) & Internet Users (Billions)'}
+              </h3>
+            </div>
+            <div className="h-72 w-full" dir="ltr">
+              <ResponsiveContainer width="100%" height="100%">
+                <ComposedChart data={DIGITAL_DEMAND_TIMELINE} margin={{ top: 10, right: 16, left: 0, bottom: 5 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(120,145,138,0.25)" />
+                  <XAxis dataKey="year" stroke="#565F66" fontSize={11} />
+                  <YAxis yAxisId="left" stroke="#40566B" fontSize={11} unit=" TWh" />
+                  <YAxis yAxisId="right" orientation="right" stroke="#78918A" fontSize={11} unit="B" />
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: '#FAF9F6',
+                      borderColor: '#D8D3C8',
+                      color: '#252B30',
+                      fontSize: '12px',
+                    }}
+                  />
+                  <Bar yAxisId="left" dataKey="globalDataCenterTWh" name="Data Center TWh" fill="#40566B" radius={[2, 2, 0, 0]} />
+                  <Line yAxisId="right" type="monotone" dataKey="internetUsersBillions" name="Internet Users (B)" stroke="#B8783A" strokeWidth={2} />
+                </ComposedChart>
+              </ResponsiveContainer>
+            </div>
+            <figcaption className="border-t border-[#E5E0D6] dark:border-[#252B33] pt-3 text-xs leading-6 text-[#565F66] dark:text-[#A4AAB0]">
+              <strong>{lang === 'ar' ? 'التفسير والمصدر: ' : 'Caption & Source: '}</strong>
               {lang === 'ar'
-                ? 'استهلاك مراكز البيانات عالميًا (TWh) ومستخدمو الإنترنت (مليار)'
-                : 'Global Data Center Electricity (TWh) & Internet Users (Billions)'}
-            </h3>
-          </div>
-          <div className="h-72 w-full" dir="ltr">
-            <ResponsiveContainer width="100%" height="100%">
-              <ComposedChart data={DIGITAL_DEMAND_TIMELINE} margin={{ top: 10, right: 16, left: 0, bottom: 5 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(120,145,138,0.25)" />
-                <XAxis dataKey="year" stroke="#565F66" fontSize={11} />
-                <YAxis yAxisId="left" stroke="#40566B" fontSize={11} unit=" TWh" />
-                <YAxis yAxisId="right" orientation="right" stroke="#78918A" fontSize={11} unit="B" />
-                <Tooltip
-                  contentStyle={{
-                    backgroundColor: '#FAF9F6',
-                    borderColor: '#D8D3C8',
-                    color: '#252B30',
-                    fontSize: '12px',
-                  }}
-                />
-                <Bar yAxisId="left" dataKey="globalDataCenterTWh" name="Data Center TWh" fill="#40566B" radius={[2, 2, 0, 0]} />
-                <Line yAxisId="right" type="monotone" dataKey="internetUsersBillions" name="Internet Users (B)" stroke="#C18B61" strokeWidth={2} />
-              </ComposedChart>
-            </ResponsiveContainer>
-          </div>
-          <figcaption className="border-t border-[#E5E0D6] dark:border-[#252B33] pt-3 text-xs leading-6 text-[#565F66] dark:text-[#A4AAB0]">
-            <strong>{lang === 'ar' ? 'التفسير والمصدر: ' : 'Caption & Source: '}</strong>
-            {lang === 'ar'
-              ? 'نمت قاعدة مستخدمي الإنترنت من 2.0 إلى 5.5 مليار (2010–2024)، وقفز الطلب الكهربائي من 194 إلى 415 TWh مع توقع 945 TWh في 2030.'
-              : 'Internet users expanded from 2.0B to 5.5B (2010–2024) as data center electricity grew from 194 to 415 TWh (945 TWh projected by 2030).'}
-          </figcaption>
-          <SourceReferenceBar
-            sources={[
-              { label: 'Masanet et al. (2020)', url: 'https://www.science.org/doi/10.1126/science.aba3758' },
-              { label: 'ITU (2024)', url: 'https://www.itu.int/en/ITU-D/Statistics/Pages/facts/default.aspx' },
-              { label: 'IEA Energy & AI (2025)', url: 'https://www.iea.org/reports/energy-and-ai' },
-            ]}
-          />
-        </figure>
+                ? 'نمت قاعدة مستخدمي الإنترنت من 2.0 إلى 5.5 مليار (2010–2024)، وقفز الطلب الكهربائي من 194 إلى 415 TWh مع توقع 945 TWh في 2030.'
+                : 'Internet users expanded from 2.0B to 5.5B (2010–2024) as data center electricity grew from 194 to 415 TWh (945 TWh projected by 2030).'}
+            </figcaption>
+            <SourceReferenceBar
+              sources={[
+                { label: 'Masanet et al. (2020)', url: 'https://www.science.org/doi/10.1126/science.aba3758' },
+                { label: 'ITU (2024)', url: 'https://www.itu.int/en/ITU-D/Statistics/Pages/facts/default.aspx' },
+                { label: 'IEA Energy & AI (2025)', url: 'https://www.iea.org/reports/energy-and-ai' },
+              ]}
+            />
+          </figure>
+        </ZoomableBox>
 
-        <figure className="space-y-4 rounded border border-[#D8D3C8] dark:border-[#2C333B] bg-[#FAF9F6] dark:bg-[#1C2128] p-4 sm:p-6">
-          <div>
-            <p className="font-mono text-xs text-[#40566B] dark:text-[#C18B61]">
-              {lang === 'ar' ? 'شكل 3.2' : 'Fig. 3.2'}
-            </p>
-            <h3 className="text-lg font-bold text-[#252B30] dark:text-[#EAE6DD]">
+        <ZoomableBox
+          subtitle={lang === 'ar' ? 'شكل 3.2' : 'Fig. 3.2'}
+          title={
+            lang === 'ar'
+              ? 'استهلاك مراكز البيانات الأمريكية: القياسات مقابل توقعات 2028'
+              : 'U.S. Data Center Electricity: Measured (2014–2023) vs. 2028 Scenarios'
+          }
+          buttonLabel={lang === 'ar' ? 'تكبير الرسم' : 'Expand Chart'}
+        >
+          <figure className="space-y-4 rounded border border-[#D8D3C8] dark:border-[#2C333B] bg-[#FAF9F6] dark:bg-[#1C2128] p-4 sm:p-6">
+            <div>
+              <p className="font-mono text-xs text-[#B8783A] dark:text-[#D49A5E]">
+                {lang === 'ar' ? 'شكل 3.2' : 'Fig. 3.2'}
+              </p>
+              <h3 className="text-lg font-bold text-[#252B30] dark:text-[#EAE6DD]">
+                {lang === 'ar'
+                  ? 'استهلاك مراكز البيانات الأمريكية: القياسات مقابل توقعات 2028'
+                  : 'U.S. Data Center Electricity: Measured (2014–2023) vs. 2028 Scenarios'}
+              </h3>
+            </div>
+            <div className="h-72 w-full" dir="ltr">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={US_DATACENTER_LBNL} margin={{ top: 10, right: 16, left: 0, bottom: 5 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(120,145,138,0.25)" />
+                  <XAxis dataKey="year" stroke="#565F66" fontSize={11} />
+                  <YAxis stroke="#565F66" fontSize={11} unit=" TWh" />
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: '#FAF9F6',
+                      borderColor: '#D8D3C8',
+                      color: '#252B30',
+                      fontSize: '12px',
+                    }}
+                  />
+                  <Bar dataKey="twh" name="Electricity (TWh)" fill="#78918A" radius={[2, 2, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+            <figcaption className="border-t border-[#E5E0D6] dark:border-[#252B33] pt-3 text-xs leading-6 text-[#565F66] dark:text-[#A4AAB0]">
+              <strong>{lang === 'ar' ? 'التفسير والمصدر: ' : 'Caption & Source: '}</strong>
               {lang === 'ar'
-                ? 'استهلاك مراكز البيانات الأمريكية: القياسات مقابل توقعات 2028'
-                : 'U.S. Data Center Electricity: Measured (2014–2023) vs. 2028 Scenarios'}
-            </h3>
-          </div>
-          <div className="h-72 w-full" dir="ltr">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={US_DATACENTER_LBNL} margin={{ top: 10, right: 16, left: 0, bottom: 5 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(120,145,138,0.25)" />
-                <XAxis dataKey="year" stroke="#565F66" fontSize={11} />
-                <YAxis stroke="#565F66" fontSize={11} unit=" TWh" />
-                <Tooltip
-                  contentStyle={{
-                    backgroundColor: '#FAF9F6',
-                    borderColor: '#D8D3C8',
-                    color: '#252B30',
-                    fontSize: '12px',
-                  }}
-                />
-                <Bar dataKey="twh" name="Electricity (TWh)" fill="#78918A" radius={[2, 2, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-          <figcaption className="border-t border-[#E5E0D6] dark:border-[#252B33] pt-3 text-xs leading-6 text-[#565F66] dark:text-[#A4AAB0]">
-            <strong>{lang === 'ar' ? 'التفسير والمصدر: ' : 'Caption & Source: '}</strong>
-            {lang === 'ar'
-              ? 'ارتفعت حصة مراكز البيانات الأمريكية إلى 176 TWh عام 2023 (4.4% من كهرباء البلاد)، وتتراوح التوقعات لعام 2028 بين 325 و580 TWh.'
-              : 'U.S. data centers reached 176 TWh in 2023 (4.4% of national electricity), with 2028 scenarios spanning 325–580 TWh.'}
-          </figcaption>
-          <SourceReferenceBar
-            sources={[
-              {
-                label: 'Lawrence Berkeley National Laboratory (LBNL / U.S. DOE, Dec 2024)',
-                url: 'https://eta-publications.lbl.gov/publications/2024-united-states-data-center-energy',
-              },
-            ]}
-          />
-        </figure>
-      </section>
+                ? 'ارتفعت حصة مراكز البيانات الأمريكية إلى 176 TWh عام 2023 (4.4% من كهرباء البلاد)، وتتراوح التوقعات لعام 2028 بين 325 و580 TWh.'
+                : 'U.S. data centers reached 176 TWh in 2023 (4.4% of national electricity), with 2028 scenarios spanning 325–580 TWh.'}
+            </figcaption>
+            <SourceReferenceBar
+              sources={[
+                {
+                  label: 'Lawrence Berkeley National Laboratory (LBNL / U.S. DOE, Dec 2024)',
+                  url: 'https://eta-publications.lbl.gov/publications/2024-united-states-data-center-energy',
+                },
+              ]}
+            />
+          </figure>
+        </ZoomableBox>
+      </MotionSection>
 
       {/* Field Survey Form & Live PostgreSQL Results Table */}
       <section className="grid gap-10 border-t border-[#D8D3C8] dark:border-[#2C333B] pt-12 lg:grid-cols-12">
@@ -680,7 +700,7 @@ export const DigitalDemandPage: React.FC = () => {
             <button
               type="submit"
               disabled={submitting}
-              className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center rounded bg-[#40566B] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#334658] disabled:opacity-60 transition-colors cursor-pointer"
+              className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center rounded bg-[#B8783A] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#9E642D] disabled:opacity-60 transition-all active:scale-[0.98] cursor-pointer"
             >
               {submitting
                 ? lang === 'ar'
@@ -841,6 +861,8 @@ export const DigitalDemandPage: React.FC = () => {
           />
         </div>
       </section>
+
+      <ChapterSequentialFooter chapterId="demand" />
     </div>
   );
 };

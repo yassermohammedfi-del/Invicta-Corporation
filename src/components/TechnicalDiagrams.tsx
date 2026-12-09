@@ -1,8 +1,13 @@
 import React from 'react';
 import { Language } from '../contexts/AppContext.tsx';
+import { ZoomableBox } from './ZoomableBox.tsx';
 
 export const VacuumTubeDiagram: React.FC<{ lang: Language }> = ({ lang }) => (
-  <figure className="w-full rounded border border-[#D8D3C8] dark:border-[#2C333B] bg-[#FAF9F6] dark:bg-[#1C2128] p-5">
+  <ZoomableBox
+    subtitle={lang === 'ar' ? 'مخطط توضيحي 1.1' : 'Diagram 1.1'}
+    title={lang === 'ar' ? 'مخطط الصمام المفرغ الحراري' : 'Thermionic Vacuum Tube Schematic'}
+  >
+    <figure className="w-full rounded border border-[#D8D3C8] dark:border-[#2C333B] bg-[#FAF9F6] dark:bg-[#1C2128] p-4 sm:p-5">
     <svg
       viewBox="0 0 460 240"
       className="h-auto w-full"
@@ -73,11 +78,16 @@ export const VacuumTubeDiagram: React.FC<{ lang: Language }> = ({ lang }) => (
         ? 'آلية عمل الصمام المفرغ: يتطلب تسخين فتيل حراري باستمرار لإطلاق الإلكترونات عبر الفراغ الزجاجي، ما أهدر عشرات الكيلوواط في التبريد والحرارة.'
         : 'Vacuum tube valve mechanics: requires a continuously heated cathode filament to emit electrons across a glass vacuum, wasting kilowatts as heat.'}
     </figcaption>
-  </figure>
+    </figure>
+  </ZoomableBox>
 );
 
 export const TransistorDiagram: React.FC<{ lang: Language }> = ({ lang }) => (
-  <figure className="w-full rounded border border-[#D8D3C8] dark:border-[#2C333B] bg-[#FAF9F6] dark:bg-[#1C2128] p-5">
+  <ZoomableBox
+    subtitle={lang === 'ar' ? 'مخطط توضيحي 1.2' : 'Diagram 1.2'}
+    title={lang === 'ar' ? 'مخطط الترانزستور الصلب' : 'Solid-State Transistor Schematic'}
+  >
+    <figure className="w-full rounded border border-[#D8D3C8] dark:border-[#2C333B] bg-[#FAF9F6] dark:bg-[#1C2128] p-4 sm:p-5">
     <svg
       viewBox="0 0 460 240"
       className="h-auto w-full"
@@ -165,11 +175,16 @@ export const TransistorDiagram: React.FC<{ lang: Language }> = ({ lang }) => (
         ? 'بنية الترانزستور شبه الموصل: يستغني عن الفتيل الساخن والفراغ الزجاجي ليبدّل الإشارات داخل بلورة صلبة بقدرة أقل بأكثر من 100 ألف ضعف.'
         : 'Solid-state semiconductor switching eliminates vacuum heating filaments, shrinking system power from 150 kW down below 100 W.'}
     </figcaption>
-  </figure>
+    </figure>
+  </ZoomableBox>
 );
 
 export const IntegratedCircuitDiagram: React.FC<{ lang: Language }> = ({ lang }) => (
-  <figure className="w-full rounded border border-[#D8D3C8] dark:border-[#2C333B] bg-[#FAF9F6] dark:bg-[#1C2128] p-5">
+  <ZoomableBox
+    subtitle={lang === 'ar' ? 'مخطط توضيحي 1.3' : 'Diagram 1.3'}
+    title={lang === 'ar' ? 'مخطط الدوائر المتكاملة المسطحة (IC)' : 'Planar Integrated Circuit Schematic'}
+  >
+    <figure className="w-full rounded border border-[#D8D3C8] dark:border-[#2C333B] bg-[#FAF9F6] dark:bg-[#1C2128] p-4 sm:p-5">
     <svg
       viewBox="0 0 460 240"
       className="h-auto w-full"
@@ -250,11 +265,16 @@ export const IntegratedCircuitDiagram: React.FC<{ lang: Language }> = ({ lang })
         ? 'الدائرة المتكاملة المسطحة (IC): تطبع البوابات المنطقية والترانزستورات والأسلاك المعدنية معًا على رقاقة سيليكون واحدة، مما سمح لحاسوب أبولو بالعمل بقدرة ~55 واط فقط.'
         : 'Planar photolithography prints multiple logic gates and metallic interconnects onto a single silicon die, powering the Apollo Guidance Computer at ~55 W.'}
     </figcaption>
-  </figure>
+    </figure>
+  </ZoomableBox>
 );
 
 export const MicroprocessorDiagram: React.FC<{ lang: Language }> = ({ lang }) => (
-  <figure className="w-full rounded border border-[#D8D3C8] dark:border-[#2C333B] bg-[#FAF9F6] dark:bg-[#1C2128] p-5">
+  <ZoomableBox
+    subtitle={lang === 'ar' ? 'مخطط توضيحي 1.4' : 'Diagram 1.4'}
+    title={lang === 'ar' ? 'معمارية المعالج الدقيق' : 'Microprocessor Architecture Schematic'}
+  >
+    <figure className="w-full rounded border border-[#D8D3C8] dark:border-[#2C333B] bg-[#FAF9F6] dark:bg-[#1C2128] p-4 sm:p-5">
     <svg
       viewBox="0 0 460 240"
       className="h-auto w-full"
@@ -343,11 +363,16 @@ export const MicroprocessorDiagram: React.FC<{ lang: Language }> = ({ lang }) =>
         ? 'تكامل وحدة الحساب والمنطق ووحدة التحكم والذاكرة المخبئية داخل شريحة سيليكون واحدة لتقليص مسافات نقل الإشارات وتطبيق تحجيم دينارد.'
         : 'Monolithic CPU integration combining ALU, control unit, registers, and on-die cache during the Dennard scaling era.'}
     </figcaption>
-  </figure>
+    </figure>
+  </ZoomableBox>
 );
 
 export const ModernEuvChipletDiagram: React.FC<{ lang: Language }> = ({ lang }) => (
-  <figure className="w-full rounded border border-[#D8D3C8] dark:border-[#2C333B] bg-[#FAF9F6] dark:bg-[#1C2128] p-5">
+  <ZoomableBox
+    subtitle={lang === 'ar' ? 'مخطط توضيحي 1.5' : 'Diagram 1.5'}
+    title={lang === 'ar' ? 'معالجات EUV متعددة الرقائق والنوى' : 'Modern Multi-Chiplet EUV Processor Schematic'}
+  >
+    <figure className="w-full rounded border border-[#D8D3C8] dark:border-[#2C333B] bg-[#FAF9F6] dark:bg-[#1C2128] p-4 sm:p-5">
     <svg
       viewBox="0 0 460 240"
       className="h-auto w-full"
@@ -435,11 +460,20 @@ export const ModernEuvChipletDiagram: React.FC<{ lang: Language }> = ({ lang }) 
         ? 'معالجات EUV متعددة النوى والرقائق (Chiplets): تقسّم النوى إلى مجموعات مستقلة مع فصل تام للطاقة عن الرقائق الخاملة (CC6 Power Gating) لتجنب هدر الكهرباء.'
         : 'Modern 5nm–3nm chiplet processors split cores into independent dies linked to an I/O hub, using granular CC6 power gating to cut idle power.'}
     </figcaption>
-  </figure>
+    </figure>
+  </ZoomableBox>
 );
 
 export const LeakageAndDarkSiliconDiagram: React.FC<{ lang: Language }> = ({ lang }) => (
-  <figure className="w-full rounded border border-[#D8D3C8] dark:border-[#2C333B] bg-[#FAF9F6] dark:bg-[#1C2128] p-5">
+  <ZoomableBox
+    subtitle={lang === 'ar' ? 'مخطط توضيحي 2.1' : 'Diagram 2.1'}
+    title={
+      lang === 'ar'
+        ? 'تأثير التسرب الكمومي وسقف التبريد (Dark Silicon)'
+        : 'Quantum Leakage Tunneling & Dark Silicon Thermal Ceiling'
+    }
+  >
+    <figure className="w-full rounded border border-[#D8D3C8] dark:border-[#2C333B] bg-[#FAF9F6] dark:bg-[#1C2128] p-4 sm:p-5">
     <div className="mb-3 space-y-0.5">
       <p className="font-mono text-xs text-[#40566B] dark:text-[#C18B61]">
         {lang === 'ar' ? 'مخطط توضيحي 2.1' : 'Diagram 2.1'}
@@ -509,11 +543,20 @@ export const LeakageAndDarkSiliconDiagram: React.FC<{ lang: Language }> = ({ lan
         ? 'عند تصغير العازل إلى 1–2 نانومتر تتسرب الإلكترونات حتى في السكون (يمين/يسار)، ولا تسمح الميزانية الحرارية بتشغيل جميع الترانزستورات بأقصى تردد في وقت واحد.'
         : 'At 1–2 nm scales, gate oxide tunneling leaks static power while thermal caps prevent running every on-die core at peak clock simultaneously.'}
     </figcaption>
-  </figure>
+    </figure>
+  </ZoomableBox>
 );
 
 export const DataCenterPueDiagram: React.FC<{ lang: Language }> = ({ lang }) => (
-  <figure className="w-full rounded border border-[#D8D3C8] dark:border-[#2C333B] bg-[#FAF9F6] dark:bg-[#1C2128] p-5">
+  <ZoomableBox
+    subtitle={lang === 'ar' ? 'مخطط توضيحي 3.1' : 'Diagram 3.1'}
+    title={
+      lang === 'ar'
+        ? 'توزيع الطاقة الكهربائية داخل مركز البيانات (PUE = 1.56)'
+        : 'Data Center Electrical Flow & PUE Breakdown (Avg 1.56)'
+    }
+  >
+    <figure className="w-full rounded border border-[#D8D3C8] dark:border-[#2C333B] bg-[#FAF9F6] dark:bg-[#1C2128] p-4 sm:p-5">
     <div className="mb-3 space-y-0.5">
       <p className="font-mono text-xs text-[#40566B] dark:text-[#C18B61]">
         {lang === 'ar' ? 'مخطط توضيحي 3.1' : 'Diagram 3.1'}
@@ -559,11 +602,20 @@ export const DataCenterPueDiagram: React.FC<{ lang: Language }> = ({ lang }) => 
         ? 'لكل 1.00 كيلوواط تستهلكه خوادم المعالجة، يتطلب مركز البيانات المتوسط 0.56 كيلوواط إضافية للتبريد وتحويل الجهد، رغم تحسن معامل PUE مقارنة بعام 2010.'
         : 'For every 1.00 kW powering server compute, an average facility draws 0.56 kW for cooling and UPS conversion—an improvement over ~2.00 PUE in 2010.'}
     </figcaption>
-  </figure>
+    </figure>
+  </ZoomableBox>
 );
 
 export const ServerComparisonDiagram: React.FC<{ lang: Language }> = ({ lang }) => (
-  <figure className="w-full rounded border border-[#D8D3C8] dark:border-[#2C333B] bg-[#FAF9F6] dark:bg-[#1C2128] p-5">
+  <ZoomableBox
+    subtitle={lang === 'ar' ? 'مخطط توضيحي 4.1' : 'Diagram 4.1'}
+    title={
+      lang === 'ar'
+        ? 'التفوق البنيوي لخادم R7615 الحديث مقابل R610'
+        : 'Architectural Consolidation: 2010 R610 vs. Modern R7615'
+    }
+  >
+    <figure className="w-full rounded border border-[#D8D3C8] dark:border-[#2C333B] bg-[#FAF9F6] dark:bg-[#1C2128] p-4 sm:p-5">
     <div className="mb-3 space-y-0.5">
       <p className="font-mono text-xs text-[#40566B] dark:text-[#C18B61]">
         {lang === 'ar' ? 'مخطط توضيحي 4.1' : 'Diagram 4.1'}
@@ -617,11 +669,16 @@ export const ServerComparisonDiagram: React.FC<{ lang: Language }> = ({ lang }) 
         ? 'دمج مقبسين قديمين في مقبس واحد عالي الكثافة (128 نواة) مع توجيه الهواء ومزودات Titanium وبوابات الطاقة جعل خادمًا حديثًا واحدًا يعادل ~14 خادمًا من جيل 2010.'
         : 'Consolidating dual sockets into one 128-core chiplet CPU with DDR5, airflow baffles, CC6 sleep states, and Titanium PSUs achieves the throughput of ~14 legacy R610 units.'}
     </figcaption>
-  </figure>
+    </figure>
+  </ZoomableBox>
 );
 
 export const SystolicVsSimtDiagram: React.FC<{ lang: Language }> = ({ lang }) => (
-  <div className="grid gap-6 md:grid-cols-2">
+  <ZoomableBox
+    subtitle={lang === 'ar' ? 'مخطط توضيحي 5.1' : 'Diagram 5.1'}
+    title={lang === 'ar' ? 'مقارنة معمارية GPU (SIMT) مقابل TPU (السيستولية)' : 'GPU SIMT vs. TPU Systolic Matrix Comparison'}
+  >
+    <div className="grid gap-6 md:grid-cols-2">
     <figure className="rounded border border-[#D8D3C8] dark:border-[#2C333B] bg-[#FAF9F6] dark:bg-[#1C2128] p-5">
       <div className="mb-3 text-sm font-semibold text-[#252B30] dark:text-[#EAE6DD]">
         {lang === 'ar' ? 'معمارية GPU (حوسبة متوازية SIMT)' : 'GPU Architecture (SIMT Parallel Cores)'}
@@ -728,4 +785,5 @@ export const SystolicVsSimtDiagram: React.FC<{ lang: Language }> = ({ lang }) =>
       </figcaption>
     </figure>
   </div>
+  </ZoomableBox>
 );

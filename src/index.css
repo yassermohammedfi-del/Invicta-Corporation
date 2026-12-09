@@ -6,11 +6,18 @@
     --font-ar: 'IBM Plex Sans Arabic', 'IBM Plex Sans', system-ui, sans-serif;
     --font-en: 'IBM Plex Sans', 'IBM Plex Sans Arabic', system-ui, sans-serif;
     --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+    --accent-copper: #B8783A;
+    --accent-copper-light: #D49A5E;
   }
 
   html {
     scroll-behavior: smooth;
     font-family: var(--font-ar);
+    overflow-x: hidden;
+  }
+
+  body {
+    overflow-x: hidden;
   }
 
   html[lang="en"] {
@@ -30,6 +37,28 @@
 
 .text-balance {
   text-wrap: balance;
+}
+
+.zoom-modal-stage .h-72,
+.zoom-modal-stage .h-80 {
+  height: 24rem;
+}
+
+.zoom-modal-stage .h-52,
+.zoom-modal-stage .h-48 {
+  height: 16rem;
+}
+
+@media (min-width: 768px) {
+  .zoom-modal-stage .h-72,
+  .zoom-modal-stage .h-80 {
+    height: 31rem;
+  }
+
+  .zoom-modal-stage .h-52,
+  .zoom-modal-stage .h-48 {
+    height: 19rem;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

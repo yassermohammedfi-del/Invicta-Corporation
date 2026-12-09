@@ -13,6 +13,9 @@ import { ACCELERATOR_COMPARISON, IMAGES, t } from '../data/researchData.ts';
 import { SystolicVsSimtDiagram } from '../components/TechnicalDiagrams.tsx';
 import { VisualFrame } from '../components/VisualFrame.tsx';
 import { SourceReferenceBar } from '../components/SourceReferenceBar.tsx';
+import { MotionSection } from '../components/MotionSection.tsx';
+import { ZoomableBox } from '../components/ZoomableBox.tsx';
+import { ChapterSequentialFooter, ChapterTopBar } from '../components/ChapterNavigation.tsx';
 
 const ACCELERATOR_CHART_DATA = [
   { name: 'CPU (EPYC 9654)', bf16Tflops: 10, tdpWatts: 360, tflopsPerWatt: 0.03 },
@@ -22,7 +25,6 @@ const ACCELERATOR_CHART_DATA = [
 
 export const AcceleratorsPage: React.FC = () => {
   const { lang, siteConfig, resolveImage } = useApp();
-  const author = siteConfig.members.find((m) => m.chapterId === 'accelerators');
 
   const limitations = [
     {
@@ -72,20 +74,8 @@ export const AcceleratorsPage: React.FC = () => {
   return (
     <div className="mx-auto max-w-7xl space-y-16 px-4 py-12 sm:px-6 lg:px-8">
       {/* Header */}
-      <header className="space-y-3 border-b border-[#D8D3C8] dark:border-[#2C333B] pb-8">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <span className="font-mono text-xs font-semibold text-[#C18B61]">
-            {lang === 'ar' ? 'المحور البحثي 05 والخلاصة' : 'Research Chapter 05 & Final Conclusion'}
-          </span>
-          {author && (
-            <div className="inline-flex items-center gap-2 rounded border border-[#D8D3C8] dark:border-[#2C333B] bg-[#FAF9F6] dark:bg-[#1C2128] px-3 py-1.5 text-xs">
-              <span className="font-mono text-[#78918A]">{author.catalogCode}</span>
-              <span className="font-bold text-[#252B30] dark:text-[#EAE6DD]">
-                {lang === 'ar' ? `إعداد الطالب: ${author.nameAr}` : `Prepared by: ${author.nameEn}`}
-              </span>
-            </div>
-          )}
-        </div>
+      <header className="space-y-4 border-b border-[#D8D3C8] dark:border-[#2C333B] pb-8">
+        <ChapterTopBar chapterId="accelerators" />
         <h1 className="text-balance text-3xl font-bold text-[#252B30] dark:text-[#EAE6DD] sm:text-4xl">
           {siteConfig.chapters.accelerators.title[lang]}
         </h1>
@@ -128,7 +118,7 @@ export const AcceleratorsPage: React.FC = () => {
             </p>
           </div>
 
-          <div className="rounded border border-[#D8D3C8] border-s-4 border-s-[#C18B61] bg-[#FAF9F6] dark:bg-[#1C2128] dark:border-[#2C333B] p-4 text-xs leading-7 text-[#565F66] dark:text-[#B8BEC4]">
+          <div className="rounded border border-[#D8D3C8] border-t-2 border-t-[#B8783A] bg-[#FAF9F6] dark:bg-[#1C2128] dark:border-[#2C333B] dark:border-t-[#D49A5E] p-4 text-xs leading-7 text-[#565F66] dark:text-[#B8BEC4]">
             <strong className="text-[#252B30] dark:text-[#EAE6DD]">
               {lang === 'ar'
                 ? 'تنبيه علمي: المسرعات ليست أفضل دائمًا في كل المهام:'
@@ -174,9 +164,9 @@ export const AcceleratorsPage: React.FC = () => {
       </section>
 
       {/* Table 5.1: Comparative Report Table */}
-      <section className="space-y-4">
+      <MotionSection className="space-y-4">
         <div className="space-y-1">
-          <p className="font-mono text-xs text-[#40566B] dark:text-[#C18B61]">
+          <p className="font-mono text-xs text-[#B8783A] dark:text-[#D49A5E]">
             {lang === 'ar' ? 'الجدول 5.1' : 'Table 5.1'}
           </p>
           <h2 className="text-xl font-bold text-[#252B30] dark:text-[#EAE6DD]">
@@ -186,36 +176,46 @@ export const AcceleratorsPage: React.FC = () => {
           </h2>
         </div>
 
-        <div className="overflow-x-auto rounded border border-[#D8D3C8] dark:border-[#2C333B] bg-[#FAF9F6] dark:bg-[#1C2128]">
-          <table className="w-full min-w-[700px] text-start text-sm">
-            <thead className="border-b border-[#D8D3C8] dark:border-[#2C333B] bg-[#ECE9E2] dark:bg-[#14181D] text-xs text-[#565F66] dark:text-[#A4AAB0]">
-              <tr>
-                <th className="px-5 py-3 text-start font-semibold">{lang === 'ar' ? 'المعيار' : 'Specification'}</th>
-                <th className="px-5 py-3 text-start font-semibold">CPU Reference</th>
-                <th className="px-5 py-3 text-start font-semibold">NVIDIA H100 SXM5</th>
-                <th className="px-5 py-3 text-start font-semibold">Google TPU v5p</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#E5E0D6] dark:divide-[#252B33]">
-              {ACCELERATOR_COMPARISON.map((row, i) => (
-                <tr key={i} className="hover:bg-[#F5F3EE] dark:hover:bg-[#232932]">
-                  <td className="px-5 py-3.5 font-medium text-[#252B30] dark:text-[#EAE6DD]">
-                    {t(row.metric, lang)}
-                  </td>
-                  <td className="px-5 py-3.5 font-mono text-xs tabular-nums text-[#565F66] dark:text-[#A4AAB0]">
-                    {row.cpuRef}
-                  </td>
-                  <td className="px-5 py-3.5 font-mono text-xs tabular-nums text-[#40566B] dark:text-[#C18B61]">
-                    {row.gpuH100}
-                  </td>
-                  <td className="px-5 py-3.5 font-mono text-xs tabular-nums text-[#252B30] dark:text-[#EAE6DD]">
-                    {row.tpuV5p}
-                  </td>
+        <ZoomableBox
+          subtitle={lang === 'ar' ? 'الجدول 5.1' : 'Table 5.1'}
+          title={
+            lang === 'ar'
+              ? 'مقارنة المواصفات التقنية: CPU مقابل NVIDIA H100 SXM5 مقابل Google TPU v5p'
+              : 'Comparative Technical Specifications: CPU vs. NVIDIA H100 SXM5 vs. Google TPU v5p'
+          }
+          buttonLabel={lang === 'ar' ? 'تكبير الجدول' : 'Expand Table'}
+        >
+          <div className="overflow-x-auto rounded border border-[#D8D3C8] dark:border-[#2C333B] bg-[#FAF9F6] dark:bg-[#1C2128]">
+            <table className="w-full min-w-[700px] text-start text-sm">
+              <thead className="border-b border-[#D8D3C8] dark:border-[#2C333B] bg-[#ECE9E2] dark:bg-[#14181D] text-xs text-[#565F66] dark:text-[#A4AAB0]">
+                <tr>
+                  <th className="px-5 py-3 text-start font-semibold">{lang === 'ar' ? 'المعيار' : 'Specification'}</th>
+                  <th className="px-5 py-3 text-start font-semibold">CPU Reference</th>
+                  <th className="px-5 py-3 text-start font-semibold">NVIDIA H100 SXM5</th>
+                  <th className="px-5 py-3 text-start font-semibold">Google TPU v5p</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody className="divide-y divide-[#E5E0D6] dark:divide-[#252B33]">
+                {ACCELERATOR_COMPARISON.map((row, i) => (
+                  <tr key={i} className="hover:bg-[#F5F3EE] dark:hover:bg-[#232932]">
+                    <td className="px-5 py-3.5 font-medium text-[#252B30] dark:text-[#EAE6DD]">
+                      {t(row.metric, lang)}
+                    </td>
+                    <td className="px-5 py-3.5 font-mono text-xs tabular-nums text-[#565F66] dark:text-[#A4AAB0]">
+                      {row.cpuRef}
+                    </td>
+                    <td className="px-5 py-3.5 font-mono text-xs tabular-nums text-[#B8783A] dark:text-[#D49A5E]">
+                      {row.gpuH100}
+                    </td>
+                    <td className="px-5 py-3.5 font-mono text-xs tabular-nums text-[#252B30] dark:text-[#EAE6DD]">
+                      {row.tpuV5p}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </ZoomableBox>
 
         <SourceReferenceBar
           sources={[
@@ -224,84 +224,104 @@ export const AcceleratorsPage: React.FC = () => {
             { label: 'AMD EPYC 9004 Series', url: 'https://www.amd.com/en/products/processors/server/epyc/9004-series.html' },
           ]}
         />
-      </section>
+      </MotionSection>
 
       {/* Figures 5.1 & 5.2 */}
-      <section className="grid gap-8 lg:grid-cols-2">
-        <figure className="space-y-4 rounded border border-[#D8D3C8] dark:border-[#2C333B] bg-[#FAF9F6] dark:bg-[#1C2128] p-4 sm:p-6">
-          <div>
-            <p className="font-mono text-xs text-[#40566B] dark:text-[#C18B61]">
-              {lang === 'ar' ? 'شكل 5.1' : 'Fig. 5.1'}
-            </p>
-            <h3 className="text-lg font-bold text-[#252B30] dark:text-[#EAE6DD]">
+      <MotionSection className="grid gap-8 lg:grid-cols-2">
+        <ZoomableBox
+          subtitle={lang === 'ar' ? 'شكل 5.1' : 'Fig. 5.1'}
+          title={
+            lang === 'ar'
+              ? 'القدرة الذروية BF16 (TFLOPS) مقابل استهلاك الطاقة (W)'
+              : 'Peak Dense BF16 Compute (TFLOPS) vs. TDP (Watts)'
+          }
+          buttonLabel={lang === 'ar' ? 'تكبير الرسم' : 'Expand Chart'}
+        >
+          <figure className="space-y-4 rounded border border-[#D8D3C8] dark:border-[#2C333B] bg-[#FAF9F6] dark:bg-[#1C2128] p-4 sm:p-6">
+            <div>
+              <p className="font-mono text-xs text-[#B8783A] dark:text-[#D49A5E]">
+                {lang === 'ar' ? 'شكل 5.1' : 'Fig. 5.1'}
+              </p>
+              <h3 className="text-lg font-bold text-[#252B30] dark:text-[#EAE6DD]">
+                {lang === 'ar'
+                  ? 'القدرة الذروية BF16 (TFLOPS) مقابل استهلاك الطاقة (W)'
+                  : 'Peak Dense BF16 Compute (TFLOPS) vs. TDP (Watts)'}
+              </h3>
+            </div>
+            <div className="h-72 w-full" dir="ltr">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={ACCELERATOR_CHART_DATA} margin={{ top: 10, right: 16, left: 10, bottom: 5 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(120,145,138,0.25)" />
+                  <XAxis dataKey="name" stroke="#565F66" fontSize={11} />
+                  <YAxis stroke="#565F66" fontSize={11} />
+                  <Tooltip contentStyle={{ backgroundColor: '#FAF9F6', borderColor: '#D8D3C8', color: '#252B30', fontSize: '12px' }} />
+                  <Bar dataKey="bf16Tflops" name="Peak Dense BF16 (TFLOPS)" fill="#40566B" radius={[2, 2, 0, 0]} />
+                  <Bar dataKey="tdpWatts" name="TDP (Watts)" fill="#B8783A" radius={[2, 2, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+            <figcaption className="border-t border-[#E5E0D6] dark:border-[#252B33] pt-3 text-xs leading-6 text-[#565F66] dark:text-[#A4AAB0]">
+              <strong>{lang === 'ar' ? 'التفسير والمصدر: ' : 'Caption & Source: '}</strong>
               {lang === 'ar'
-                ? 'القدرة الذروية BF16 (TFLOPS) مقابل استهلاك الطاقة (W)'
-                : 'Peak Dense BF16 Compute (TFLOPS) vs. TDP (Watts)'}
-            </h3>
-          </div>
-          <div className="h-72 w-full" dir="ltr">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={ACCELERATOR_CHART_DATA} margin={{ top: 10, right: 16, left: 10, bottom: 5 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(120,145,138,0.25)" />
-                <XAxis dataKey="name" stroke="#565F66" fontSize={11} />
-                <YAxis stroke="#565F66" fontSize={11} />
-                <Tooltip contentStyle={{ backgroundColor: '#FAF9F6', borderColor: '#D8D3C8', color: '#252B30', fontSize: '12px' }} />
-                <Bar dataKey="bf16Tflops" name="Peak Dense BF16 (TFLOPS)" fill="#40566B" radius={[2, 2, 0, 0]} />
-                <Bar dataKey="tdpWatts" name="TDP (Watts)" fill="#C18B61" radius={[2, 2, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-          <figcaption className="border-t border-[#E5E0D6] dark:border-[#252B33] pt-3 text-xs leading-6 text-[#565F66] dark:text-[#A4AAB0]">
-            <strong>{lang === 'ar' ? 'التفسير والمصدر: ' : 'Caption & Source: '}</strong>
-            {lang === 'ar'
-              ? 'مقارنة الأداء الذروي الكثيف (BF16) مقابل سقف الطاقة التصميمي (TDP) المعلن من المصنعين.'
-              : 'Comparison of peak dense BF16 throughput against manufacturer Thermal Design Power (TDP).'}
-          </figcaption>
-          <SourceReferenceBar
-            sources={[
-              { label: 'NVIDIA H100', url: 'https://resources.nvidia.com/en-us-tensor-core' },
-              { label: 'Google TPU v5p', url: 'https://cloud.google.com/tpu/docs/v5p' },
-              { label: 'AMD EPYC 9004', url: 'https://www.amd.com/en/products/processors/server/epyc/9004-series.html' },
-            ]}
-          />
-        </figure>
+                ? 'مقارنة الأداء الذروي الكثيف (BF16) مقابل سقف الطاقة التصميمي (TDP) المعلن من المصنعين.'
+                : 'Comparison of peak dense BF16 throughput against manufacturer Thermal Design Power (TDP).'}
+            </figcaption>
+            <SourceReferenceBar
+              sources={[
+                { label: 'NVIDIA H100', url: 'https://resources.nvidia.com/en-us-tensor-core' },
+                { label: 'Google TPU v5p', url: 'https://cloud.google.com/tpu/docs/v5p' },
+                { label: 'AMD EPYC 9004', url: 'https://www.amd.com/en/products/processors/server/epyc/9004-series.html' },
+              ]}
+            />
+          </figure>
+        </ZoomableBox>
 
-        <figure className="space-y-4 rounded border border-[#D8D3C8] dark:border-[#2C333B] bg-[#FAF9F6] dark:bg-[#1C2128] p-4 sm:p-6">
-          <div>
-            <p className="font-mono text-xs text-[#40566B] dark:text-[#C18B61]">
-              {lang === 'ar' ? 'شكل 5.2' : 'Fig. 5.2'}
-            </p>
-            <h3 className="text-lg font-bold text-[#252B30] dark:text-[#EAE6DD]">
+        <ZoomableBox
+          subtitle={lang === 'ar' ? 'شكل 5.2' : 'Fig. 5.2'}
+          title={
+            lang === 'ar'
+              ? 'الكفاءة النظرية الذروية لكل واط (BF16 TFLOPS / Watt)'
+              : 'Theoretical Peak Efficiency (BF16 TFLOPS / Watt)'
+          }
+          buttonLabel={lang === 'ar' ? 'تكبير الرسم' : 'Expand Chart'}
+        >
+          <figure className="space-y-4 rounded border border-[#D8D3C8] dark:border-[#2C333B] bg-[#FAF9F6] dark:bg-[#1C2128] p-4 sm:p-6">
+            <div>
+              <p className="font-mono text-xs text-[#B8783A] dark:text-[#D49A5E]">
+                {lang === 'ar' ? 'شكل 5.2' : 'Fig. 5.2'}
+              </p>
+              <h3 className="text-lg font-bold text-[#252B30] dark:text-[#EAE6DD]">
+                {lang === 'ar'
+                  ? 'الكفاءة النظرية الذروية لكل واط (BF16 TFLOPS / Watt)'
+                  : 'Theoretical Peak Efficiency (BF16 TFLOPS / Watt)'}
+              </h3>
+            </div>
+            <div className="h-72 w-full" dir="ltr">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={ACCELERATOR_CHART_DATA} margin={{ top: 10, right: 16, left: 10, bottom: 5 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(120,145,138,0.25)" />
+                  <XAxis dataKey="name" stroke="#565F66" fontSize={11} />
+                  <YAxis stroke="#78918A" fontSize={11} />
+                  <Tooltip contentStyle={{ backgroundColor: '#FAF9F6', borderColor: '#D8D3C8', color: '#252B30', fontSize: '12px' }} />
+                  <Bar dataKey="tflopsPerWatt" name="BF16 TFLOPS / Watt" fill="#78918A" radius={[2, 2, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+            <figcaption className="border-t border-[#E5E0D6] dark:border-[#252B33] pt-3 text-xs leading-6 text-[#565F66] dark:text-[#A4AAB0]">
+              <strong>{lang === 'ar' ? 'التفسير والمصدر: ' : 'Caption & Source: '}</strong>
               {lang === 'ar'
-                ? 'الكفاءة النظرية الذروية لكل واط (BF16 TFLOPS / Watt)'
-                : 'Theoretical Peak Efficiency (BF16 TFLOPS / Watt)'}
-            </h3>
-          </div>
-          <div className="h-72 w-full" dir="ltr">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={ACCELERATOR_CHART_DATA} margin={{ top: 10, right: 16, left: 10, bottom: 5 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(120,145,138,0.25)" />
-                <XAxis dataKey="name" stroke="#565F66" fontSize={11} />
-                <YAxis stroke="#78918A" fontSize={11} />
-                <Tooltip contentStyle={{ backgroundColor: '#FAF9F6', borderColor: '#D8D3C8', color: '#252B30', fontSize: '12px' }} />
-                <Bar dataKey="tflopsPerWatt" name="BF16 TFLOPS / Watt" fill="#78918A" radius={[2, 2, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-          <figcaption className="border-t border-[#E5E0D6] dark:border-[#252B33] pt-3 text-xs leading-6 text-[#565F66] dark:text-[#A4AAB0]">
-            <strong>{lang === 'ar' ? 'التفسير والمصدر: ' : 'Caption & Source: '}</strong>
-            {lang === 'ar'
-              ? 'تمثل القيم السقف النظري للمواصفات المعلنة (989÷700 ≈ 1.41 و459÷450 ≈ 1.02)؛ وتعتمد الكفاءة الفعلية على عرض نطاق الذاكرة (HBM) وتجانس المصفوفات.'
-              : 'Ratios reflect datasheet peak arithmetic divided by TDP (989/700 ≈ 1.41; 459/450 ≈ 1.02); actual efficiency hinges on HBM bandwidth.'}
-          </figcaption>
-          <SourceReferenceBar
-            sources={[
-              { label: 'NVIDIA H100 Specs', url: 'https://resources.nvidia.com/en-us-tensor-core' },
-              { label: 'Google TPU v5p Docs', url: 'https://cloud.google.com/tpu/docs/v5p' },
-            ]}
-          />
-        </figure>
-      </section>
+                ? 'تمثل القيم السقف النظري للمواصفات المعلنة (989÷700 ≈ 1.41 و459÷450 ≈ 1.02)؛ وتعتمد الكفاءة الفعلية على عرض نطاق الذاكرة (HBM) وتجانس المصفوفات.'
+                : 'Ratios reflect datasheet peak arithmetic divided by TDP (989/700 ≈ 1.41; 459/450 ≈ 1.02); actual efficiency hinges on HBM bandwidth.'}
+            </figcaption>
+            <SourceReferenceBar
+              sources={[
+                { label: 'NVIDIA H100 Specs', url: 'https://resources.nvidia.com/en-us-tensor-core' },
+                { label: 'Google TPU v5p Docs', url: 'https://cloud.google.com/tpu/docs/v5p' },
+              ]}
+            />
+          </figure>
+        </ZoomableBox>
+      </MotionSection>
 
       {/* Six Deployment Limitations Grid */}
       <section className="rounded border border-[#D8D3C8] dark:border-[#2C333B] bg-[#FAF9F6] dark:bg-[#1C2128] p-4 sm:p-8 space-y-6">
@@ -381,6 +401,8 @@ export const AcceleratorsPage: React.FC = () => {
           </div>
         </div>
       </section>
+
+      <ChapterSequentialFooter chapterId="accelerators" />
     </div>
   );
 };
