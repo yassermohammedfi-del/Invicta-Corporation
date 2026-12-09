@@ -14,6 +14,7 @@ import { ExternalLink } from 'lucide-react';
 import { useApp } from '../contexts/AppContext.tsx';
 import { IMAGES, R7615_LOAD_CURVE, SERVER_COMPARISON_SUMMARY } from '../data/researchData.ts';
 import { VisualFrame } from '../components/VisualFrame.tsx';
+import { ServerComparisonDiagram } from '../components/TechnicalDiagrams.tsx';
 import { SourceReferenceBar } from '../components/SourceReferenceBar.tsx';
 
 export const ServerComparisonPage: React.FC = () => {
@@ -50,20 +51,18 @@ export const ServerComparisonPage: React.FC = () => {
     <div className="mx-auto max-w-7xl space-y-16 px-4 py-12 sm:px-6 lg:px-8">
       {/* Header */}
       <header className="space-y-3 border-b border-[#D8D3C8] dark:border-[#2C333B] pb-8">
-        <div className="flex flex-wrap items-center gap-2 text-xs text-[#565F66] dark:text-[#A4AAB0]">
-          <span className="font-mono font-semibold text-[#C18B61]">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <span className="font-mono text-xs font-semibold text-[#C18B61]">
             {lang === 'ar' ? 'المحور البحثي 04' : 'Research Chapter 04'}
           </span>
-          <span aria-hidden="true">·</span>
-          <span>
-            {author
-              ? lang === 'ar'
-                ? `إعداد: ${author.nameAr}`
-                : `Prepared by: ${author.nameEn}`
-              : lang === 'ar'
-                ? siteConfig.teamNameAr
-                : siteConfig.teamNameEn}
-          </span>
+          {author && (
+            <div className="inline-flex items-center gap-2 rounded border border-[#D8D3C8] dark:border-[#2C333B] bg-[#FAF9F6] dark:bg-[#1C2128] px-3 py-1.5 text-xs">
+              <span className="font-mono text-[#78918A]">{author.catalogCode}</span>
+              <span className="font-bold text-[#252B30] dark:text-[#EAE6DD]">
+                {lang === 'ar' ? `إعداد الطالب: ${author.nameAr}` : `Prepared by: ${author.nameEn}`}
+              </span>
+            </div>
+          )}
         </div>
         <h1 className="text-balance text-3xl font-bold text-[#252B30] dark:text-[#EAE6DD] sm:text-4xl">
           {siteConfig.chapters.servers.title[lang]}
@@ -75,24 +74,26 @@ export const ServerComparisonPage: React.FC = () => {
         </p>
       </header>
 
-      {/* Distinct Editorial Layout 4: Dossier Split (Server Hardware Photo + Quantitative Table 4.1) */}
+      {/* Distinct Editorial Layout 4: Dossier Split (Exploded Server Cutaway + Quantitative Table 4.1) */}
       <section className="grid items-start gap-10 lg:grid-cols-12">
-        <div className="lg:col-span-5">
+        <div className="space-y-6 lg:col-span-5">
           <VisualFrame
             src={resolveImage('serverChassis', IMAGES.serverChassis)}
             figureNumber={lang === 'ar' ? 'لوحة 4.1' : 'Plate 4.1'}
             alt={
               lang === 'ar'
-                ? 'هيكل خادم مؤسسي مفتوح يظهر مشتتات المعالج وبنوك الذاكرة'
-                : 'Open enterprise 1U server chassis showing CPU heatsinks, DIMM memory banks, and cooling fans'
+                ? 'مقطع تفكيكي توضيحي لخادم 1U حديث يظهر المعالج النحاسي و12 شريحة DDR5 وموجهات الهواء ومزودات الطاقة'
+                : 'Exploded 1U enterprise server cutaway showing chiplet CPU heatsink, 12 DDR5 DIMMs, airflow shrouds, PWM fans, and Titanium PSUs'
             }
             caption={
               lang === 'ar'
-                ? 'مكونات الخادم المؤسسي: المعالجات، وحدات الذاكرة، ومزودات الطاقة التي يقيس معيار SPECpower_ssj2008 كفاءتها عند مستويات الحمل من السكون حتى 100%.'
-                : 'Enterprise rack server internals: CPUs, DIMM memory banks, and redundant PSUs measured together across 0%–100% load in SPECpower_ssj2008.'
+                ? 'التشريح الداخلي للخادم الحديث: معالج واحد عالي الكثافة، قنوات DDR5، موجهات تدفق الهواء، ومراوح PWM مع مزودات Titanium فائقة الكفاءة.'
+                : 'Exploded 1U chassis architecture: single high-density CPU socket, 12-channel DDR5, directed airflow baffles, PWM fans, and Titanium PSUs.'
             }
             aspectClass="aspect-[4/3]"
           />
+
+          <ServerComparisonDiagram lang={lang} />
         </div>
 
         <div className="space-y-4 lg:col-span-7">

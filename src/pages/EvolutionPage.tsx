@@ -2,7 +2,13 @@ import React, { useState } from 'react';
 import { useApp } from '../contexts/AppContext.tsx';
 import { IMAGES, PROCESSOR_ERAS, t } from '../data/researchData.ts';
 import { VisualFrame } from '../components/VisualFrame.tsx';
-import { MicroprocessorDiagram, TransistorDiagram } from '../components/TechnicalDiagrams.tsx';
+import {
+  IntegratedCircuitDiagram,
+  MicroprocessorDiagram,
+  ModernEuvChipletDiagram,
+  TransistorDiagram,
+  VacuumTubeDiagram,
+} from '../components/TechnicalDiagrams.tsx';
 import { SourceReferenceBar } from '../components/SourceReferenceBar.tsx';
 
 export const EvolutionPage: React.FC = () => {
@@ -13,35 +19,22 @@ export const EvolutionPage: React.FC = () => {
   const selectedEra =
     PROCESSOR_ERAS.find((era) => era.id === selectedEraId) ?? PROCESSOR_ERAS[0];
 
-  const eraImageKey: keyof typeof IMAGES =
-    selectedEra.id === 'vacuum'
-      ? 'vacuumTubes'
-      : selectedEra.id === 'transistor'
-        ? 'discreteTransistor'
-        : selectedEra.id === 'ic'
-          ? 'transistorIc'
-          : selectedEra.id === 'microprocessor'
-            ? 'microprocessorDie'
-            : 'modernProcessor';
-
   return (
     <div className="mx-auto max-w-7xl space-y-16 px-4 py-12 sm:px-6 lg:px-8">
       {/* Editorial Section Header */}
       <header className="space-y-3 border-b border-[#D8D3C8] dark:border-[#2C333B] pb-8">
-        <div className="flex flex-wrap items-center gap-2 text-xs text-[#565F66] dark:text-[#A4AAB0]">
-          <span className="font-mono font-semibold text-[#C18B61]">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <span className="font-mono text-xs font-semibold text-[#C18B61]">
             {lang === 'ar' ? 'المحور البحثي 01' : 'Research Chapter 01'}
           </span>
-          <span aria-hidden="true">·</span>
-          <span>
-            {author
-              ? lang === 'ar'
-                ? `إعداد: ${author.nameAr}`
-                : `Prepared by: ${author.nameEn}`
-              : lang === 'ar'
-                ? siteConfig.teamNameAr
-                : siteConfig.teamNameEn}
-          </span>
+          {author && (
+            <div className="inline-flex items-center gap-2 rounded border border-[#D8D3C8] dark:border-[#2C333B] bg-[#FAF9F6] dark:bg-[#1C2128] px-3 py-1.5 text-xs">
+              <span className="font-mono text-[#78918A]">{author.catalogCode}</span>
+              <span className="font-bold text-[#252B30] dark:text-[#EAE6DD]">
+                {lang === 'ar' ? `إعداد الطالب: ${author.nameAr}` : `Prepared by: ${author.nameEn}`}
+              </span>
+            </div>
+          )}
         </div>
         <h1 className="text-balance text-3xl font-bold text-[#252B30] dark:text-[#EAE6DD] sm:text-4xl">
           {siteConfig.chapters.evolution.title[lang]}
@@ -53,7 +46,26 @@ export const EvolutionPage: React.FC = () => {
         </p>
       </header>
 
-      {/* Distinct Editorial Layout 1: Sticky Chronology Index + Archival Specimen Plates */}
+      {/* Panoramic 5-Era Custom Scientific Overview Plate */}
+      <section className="space-y-2">
+        <VisualFrame
+          src={resolveImage('evolutionOverview', IMAGES.evolutionOverview)}
+          figureNumber={lang === 'ar' ? 'لوحة 1.0' : 'Plate 1.0'}
+          alt={
+            lang === 'ar'
+              ? 'رسم توضيحي للمراحل الخمس لتطور عتاد الحاسوب: الصمامات المفرغة، الترانزستور، الدائرة المتكاملة، المعالج الدقيق، والمعالج الحديث متعدد الرقائق'
+              : 'Panoramic technical illustration of the five computing hardware eras from 1940s vacuum tube to modern 5nm chiplet CPU'
+          }
+          caption={
+            lang === 'ar'
+              ? 'بانوراما التطور المادي للمعالجات (من اليسار إلى اليمين): الصمام المفرغ الحراري ← الترانزستور المنفصل ← الدائرة المتكاملة (IC) ← المعالج الدقيق ← معالج Chiplets الحديث بتقنية EUV.'
+              : 'Visual chronology from left to right: Thermionic Vacuum Tube -> Discrete Transistor -> Planar IC -> Microprocessor Die -> Modern 5nm EUV Chiplet CPU.'
+          }
+          aspectClass="aspect-[16/9]"
+        />
+      </section>
+
+      {/* Distinct Editorial Layout 1: Sticky Chronology Index + Era-Specific Diagrams */}
       <section className="grid gap-10 lg:grid-cols-12">
         {/* Sticky Era Rail */}
         <aside className="lg:col-span-4">
@@ -112,18 +124,11 @@ export const EvolutionPage: React.FC = () => {
             </p>
           </div>
 
-          {selectedEra.image && (
-            <VisualFrame
-              src={resolveImage(eraImageKey, selectedEra.image)}
-              figureNumber={lang === 'ar' ? `لوحة ${selectedEra.period}` : `Plate ${selectedEra.period}`}
-              alt={t(selectedEra.title, lang)}
-              caption={`${selectedEra.representativeSystem} — ${selectedEra.source}`}
-              aspectClass="aspect-[16/10]"
-            />
-          )}
-
+          {selectedEra.diagramType === 'vacuum' && <VacuumTubeDiagram lang={lang} />}
           {selectedEra.diagramType === 'transistor' && <TransistorDiagram lang={lang} />}
+          {selectedEra.diagramType === 'ic' && <IntegratedCircuitDiagram lang={lang} />}
           {selectedEra.diagramType === 'microprocessor' && <MicroprocessorDiagram lang={lang} />}
+          {selectedEra.diagramType === 'modern' && <ModernEuvChipletDiagram lang={lang} />}
 
           {/* Structured Single-Era Technical Ledger */}
           <dl className="divide-y divide-[#E5E0D6] dark:divide-[#252B33] rounded border border-[#D8D3C8] dark:border-[#2C333B] bg-[#FAF9F6] dark:bg-[#1C2128] text-sm">

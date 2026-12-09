@@ -34,8 +34,7 @@ export interface ProcessorEra {
   powerDraw: string;
   energyPerComputation: BilingualText;
   physicalFootprint: string;
-  image?: string;
-  diagramType?: 'transistor' | 'microprocessor';
+  diagramType: 'vacuum' | 'transistor' | 'ic' | 'microprocessor' | 'modern';
   source: string;
 }
 
@@ -79,16 +78,12 @@ export interface SearchableEntry {
 }
 
 export const IMAGES = {
-  heroWafer: '/src/assets/images/hero_silicon_wafer_1796650857475.jpg',
-  vacuumTubes: '/src/assets/images/era_vacuum_tubes_1796650850303.jpg',
-  discreteTransistor: '/src/assets/images/era_discrete_transistor_1796655082931.jpg',
-  transistorIc: '/src/assets/images/era_transistor_ic_1796650849987.jpg',
-  microprocessorDie: '/src/assets/images/era_microprocessor_die_1796655083185.jpg',
-  modernProcessor: '/src/assets/images/era_modern_processor_1796650850583.jpg',
-  thermalDie: '/src/assets/images/thermal_processor_die_1796650849875.jpg',
-  datacenter: '/src/assets/images/hyperscale_datacenter_1796650850424.jpg',
-  serverChassis: '/src/assets/images/enterprise_server_chassis_1796651760490.jpg',
-  gpuModule: '/src/assets/images/gpu_accelerator_module_1796651759848.jpg',
+  heroWafer: '/src/assets/images/hero_moore_servers_plate_1796840350245.jpg',
+  evolutionOverview: '/src/assets/images/evolution_five_eras_plate_1796840352723.jpg',
+  thermalDie: '/src/assets/images/thermal_dark_silicon_plate_1796840352134.jpg',
+  datacenter: '/src/assets/images/digital_demand_datacenter_plate_1796840352915.jpg',
+  serverChassis: '/src/assets/images/server_chassis_cutaway_plate_1796840354830.jpg',
+  gpuModule: '/src/assets/images/ai_accelerator_architecture_plate_1796840354576.jpg',
 };
 
 export const NAV_ITEMS: Array<{ id: PageId; label: BilingualText }> = [
@@ -197,7 +192,7 @@ export const PROCESSOR_ERAS: ProcessorEra[] = [
       en: '~30 Joules per addition (150,000 W / 5,000 additions per second)',
     },
     physicalFootprint: '~167 m² · ~30 metric tons',
-    image: IMAGES.vacuumTubes,
+    diagramType: 'vacuum',
     source: 'University of Pennsylvania ENIAC Technical Reports; Computer History Museum',
   },
   {
@@ -221,7 +216,6 @@ export const PROCESSOR_ERAS: ProcessorEra[] = [
       en: '~0.1 mJ per operation order of magnitude (>100,000× reduction vs. tube computers)',
     },
     physicalFootprint: '~0.08 m³ airborne chassis',
-    image: IMAGES.discreteTransistor,
     diagramType: 'transistor',
     source: 'IEEE Milestones — Bell Labs (1947); TRADIC Airborne Computer Documentation',
   },
@@ -246,7 +240,7 @@ export const PROCESSOR_ERAS: ProcessorEra[] = [
       en: '~1.3 mJ per basic instruction cycle (~11.7 µs memory cycle at ~55 W total system)',
     },
     physicalFootprint: '~32 kg flight unit',
-    image: IMAGES.transistorIc,
+    diagramType: 'ic',
     source: 'G. E. Moore, Electronics (1965); NASA Apollo Guidance Computer Technical Documentation',
   },
   {
@@ -270,7 +264,6 @@ export const PROCESSOR_ERAS: ProcessorEra[] = [
       en: 'From ~6 µJ/instruction on Intel 4004 (~0.45 W, 740 kHz) down to tens of nJ on Pentium III',
     },
     physicalFootprint: '10,000 nm → 250 nm lithography',
-    image: IMAGES.microprocessorDie,
     diagramType: 'microprocessor',
     source: 'Intel Museum Archives; R. Dennard et al., IEEE JSSC (1974)',
   },
@@ -295,7 +288,7 @@ export const PROCESSOR_ERAS: ProcessorEra[] = [
       en: '~26 µJ per server SSJ operation on R7615 (341 W / 13.08M ssj_ops/s)—over a million-fold better than ENIAC',
     },
     physicalFootprint: '5 nm / 3 nm EUV process nodes',
-    image: IMAGES.modernProcessor,
+    diagramType: 'modern',
     source: 'SPECpower_ssj2008 (R7615); AMD EPYC 9004 Technical Brief; Apple M3 Specifications',
   },
 ];

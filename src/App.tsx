@@ -17,7 +17,6 @@ import { EnergyLimitsPage } from './pages/EnergyLimitsPage.tsx';
 import { DigitalDemandPage } from './pages/DigitalDemandPage.tsx';
 import { ServerComparisonPage } from './pages/ServerComparisonPage.tsx';
 import { AcceleratorsPage } from './pages/AcceleratorsPage.tsx';
-import { PrintReportPage } from './pages/PrintReportPage.tsx';
 import { ReferencesPage } from './pages/ReferencesPage.tsx';
 import { TeamPage } from './pages/TeamPage.tsx';
 import { AdminPage } from './pages/AdminPage.tsx';
@@ -44,8 +43,6 @@ const PageRouter: React.FC = () => {
         return <ReferencesPage />;
       case 'team':
         return <TeamPage />;
-      case 'report':
-        return <PrintReportPage />;
       case 'admin':
         return <AdminPage />;
     }

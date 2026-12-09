@@ -8,7 +8,6 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { FileText } from 'lucide-react';
 import { useApp } from '../contexts/AppContext.tsx';
 import { ACCELERATOR_COMPARISON, IMAGES, t } from '../data/researchData.ts';
 import { SystolicVsSimtDiagram } from '../components/TechnicalDiagrams.tsx';
@@ -22,7 +21,7 @@ const ACCELERATOR_CHART_DATA = [
 ];
 
 export const AcceleratorsPage: React.FC = () => {
-  const { lang, siteConfig, navigateTo, resolveImage } = useApp();
+  const { lang, siteConfig, resolveImage } = useApp();
   const author = siteConfig.members.find((m) => m.chapterId === 'accelerators');
 
   const limitations = [
@@ -74,20 +73,18 @@ export const AcceleratorsPage: React.FC = () => {
     <div className="mx-auto max-w-7xl space-y-16 px-4 py-12 sm:px-6 lg:px-8">
       {/* Header */}
       <header className="space-y-3 border-b border-[#D8D3C8] dark:border-[#2C333B] pb-8">
-        <div className="flex flex-wrap items-center gap-2 text-xs text-[#565F66] dark:text-[#A4AAB0]">
-          <span className="font-mono font-semibold text-[#C18B61]">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <span className="font-mono text-xs font-semibold text-[#C18B61]">
             {lang === 'ar' ? 'المحور البحثي 05 والخلاصة' : 'Research Chapter 05 & Final Conclusion'}
           </span>
-          <span aria-hidden="true">·</span>
-          <span>
-            {author
-              ? lang === 'ar'
-                ? `إعداد: ${author.nameAr}`
-                : `Prepared by: ${author.nameEn}`
-              : lang === 'ar'
-                ? siteConfig.teamNameAr
-                : siteConfig.teamNameEn}
-          </span>
+          {author && (
+            <div className="inline-flex items-center gap-2 rounded border border-[#D8D3C8] dark:border-[#2C333B] bg-[#FAF9F6] dark:bg-[#1C2128] px-3 py-1.5 text-xs">
+              <span className="font-mono text-[#78918A]">{author.catalogCode}</span>
+              <span className="font-bold text-[#252B30] dark:text-[#EAE6DD]">
+                {lang === 'ar' ? `إعداد الطالب: ${author.nameAr}` : `Prepared by: ${author.nameEn}`}
+              </span>
+            </div>
+          )}
         </div>
         <h1 className="text-balance text-3xl font-bold text-[#252B30] dark:text-[#EAE6DD] sm:text-4xl">
           {siteConfig.chapters.accelerators.title[lang]}
@@ -149,13 +146,13 @@ export const AcceleratorsPage: React.FC = () => {
             figureNumber={lang === 'ar' ? 'لوحة 5.1' : 'Plate 5.1'}
             alt={
               lang === 'ar'
-                ? 'وحدة مسرع GPU لمركز البيانات بمشتت نحاسي وموصلات ذهبية'
-                : 'Data-center AI GPU tensor accelerator module with precision copper heatsink'
+                ? 'مقطع تفكيكي لمسرع ذكاء اصطناعي يظهر مصفوفة الحساب النحاسية وذاكرة HBM3 المتراصة ولوحة التبريد السائل'
+                : 'Exploded AI tensor accelerator illustration showing central systolic matrix cores, stacked HBM3 memory dies, and liquid microchannel plate'
             }
             caption={
               lang === 'ar'
-                ? 'وحدة مسرع ذكاء اصطناعي لمركز البيانات: يتطلب تبديد 450–700 واط من حيز شريحة واحدة تصميمات تبريد نحاسية أو سائلة عالية الكفاءة.'
-                : 'Data center AI accelerator module: dissipating 450–700 W within a single socket demands high-density copper or liquid thermal plates.'
+                ? 'التصميم البنيوي لمسرع الذكاء الاصطناعي: مصفوفة نوى متوازية محاطة بذاكرة HBM3 متراصة فائقة النطاق أسفل لوحة تبريد سائل لمواجهة 450–700 واط.'
+                : 'Exploded AI accelerator anatomy: dense tensor/systolic matrix flanked by HBM3 memory stacks beneath a microchannel liquid-cooling plate (450–700 W).'
             }
             aspectClass="aspect-[4/3]"
           />
@@ -341,26 +338,15 @@ export const AcceleratorsPage: React.FC = () => {
 
       {/* Prominent Final Research Conclusion */}
       <section className="rounded border-2 border-[#40566B] bg-[#ECE9E2]/60 dark:bg-[#18202A] p-6 sm:p-10 space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#D8D3C8] dark:border-[#2C333B] pb-4">
-          <div>
-            <p className="font-mono text-xs font-semibold text-[#C18B61]">
-              {lang === 'ar' ? 'الخلاصة البحثية النهائية' : 'FINAL RESEARCH CONCLUSION'}
-            </p>
-            <h2 className="text-2xl font-bold text-[#252B30] dark:text-[#EAE6DD]">
-              {lang === 'ar'
-                ? 'الإجابة العلمية الموثقة عن السؤال البحثي الرئيسي'
-                : 'Evidence-Based Synthesis Answering the Core Research Question'}
-            </h2>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => navigateTo('report')}
-            className="inline-flex min-h-[42px] items-center gap-2 rounded bg-[#40566B] px-4 py-2 text-xs font-semibold text-white hover:bg-[#334658] cursor-pointer"
-          >
-            <FileText className="h-4 w-4" />
-            <span>{lang === 'ar' ? 'عرض وطباعة البحث الكامل PDF' : 'Print / Download Complete PDF'}</span>
-          </button>
+        <div className="border-b border-[#D8D3C8] dark:border-[#2C333B] pb-4">
+          <p className="font-mono text-xs font-semibold text-[#C18B61]">
+            {lang === 'ar' ? 'الخلاصة البحثية النهائية' : 'FINAL RESEARCH CONCLUSION'}
+          </p>
+          <h2 className="text-2xl font-bold text-[#252B30] dark:text-[#EAE6DD]">
+            {lang === 'ar'
+              ? 'الإجابة العلمية الموثقة عن السؤال البحثي الرئيسي'
+              : 'Evidence-Based Synthesis Answering the Core Research Question'}
+          </h2>
         </div>
 
         <div className="rounded border border-[#D8D3C8] dark:border-[#2C333B] bg-[#FAF9F6] dark:bg-[#14181D] p-4 sm:p-5 text-sm font-semibold text-[#252B30] dark:text-[#EAE6DD]">

@@ -7,7 +7,6 @@ import {
   Database,
   Download,
   Eye,
-  FileText,
   Globe,
   Image as ImageIcon,
   Layers,
@@ -41,16 +40,12 @@ interface ImageSlotMeta {
 }
 
 const IMAGE_SLOTS: ImageSlotMeta[] = [
-  { key: 'heroWafer', labelAr: 'صورة الغلاف (رقاقة السيليكون)', labelEn: 'Cover Silicon Wafer', plateCode: 'Plate 0.1' },
-  { key: 'vacuumTubes', labelAr: 'حقبة الصمامات المفرغة (ENIAC)', labelEn: 'Vacuum Tubes Era', plateCode: 'Plate 1.1' },
-  { key: 'discreteTransistor', labelAr: 'عصر الترانزستور المنفصل (TRADIC)', labelEn: 'Discrete Transistor Era', plateCode: 'Plate 1.2' },
-  { key: 'transistorIc', labelAr: 'الدوائر المتكاملة (ICs)', labelEn: 'Integrated Circuits', plateCode: 'Plate 1.3' },
-  { key: 'microprocessorDie', labelAr: 'عصر المعالجات الدقيقة (4004–Pentium)', labelEn: 'Microprocessor Era', plateCode: 'Plate 1.4' },
-  { key: 'modernProcessor', labelAr: 'المعالجات الحديثة (FinFET/EUV)', labelEn: 'Modern EUV Processor', plateCode: 'Plate 1.5' },
-  { key: 'thermalDie', labelAr: 'التصوير الحراري للمعالج', labelEn: 'Thermal Die Hotspot', plateCode: 'Plate 2.1' },
-  { key: 'datacenter', labelAr: 'ممر خوادم مركز البيانات', labelEn: 'Data Center Aisle', plateCode: 'Plate 3.1' },
-  { key: 'serverChassis', labelAr: 'هيكل الخادم المؤسسي', labelEn: 'Enterprise Server Chassis', plateCode: 'Plate 4.1' },
-  { key: 'gpuModule', labelAr: 'وحدة مسرع الذكاء الاصطناعي GPU', labelEn: 'AI GPU Accelerator Module', plateCode: 'Plate 5.1' },
+  { key: 'heroWafer', labelAr: 'صورة الغلاف (رقاقة السيليكون والخوادم)', labelEn: 'Cover Moore & Server Plate', plateCode: 'Plate 0.1' },
+  { key: 'evolutionOverview', labelAr: 'بانوراما الحقب الخمس لتطور المعالجات', labelEn: 'Five-Era Evolution Panorama', plateCode: 'Plate 1.0' },
+  { key: 'thermalDie', labelAr: 'مقطع التسرب الحراري والسيليكون المظلم', labelEn: 'Thermal & Dark Silicon Cutaway', plateCode: 'Plate 2.1' },
+  { key: 'datacenter', labelAr: 'مقطع الطلب الرقمي ومراكز البيانات', labelEn: 'Digital Demand & Data Center', plateCode: 'Plate 3.1' },
+  { key: 'serverChassis', labelAr: 'المقطع التفكيكي للخادم المؤسسي (1U)', labelEn: 'Exploded 1U Server Architecture', plateCode: 'Plate 4.1' },
+  { key: 'gpuModule', labelAr: 'المقطع التفكيكي لمسرعات GPU / TPU', labelEn: 'AI Tensor Accelerator Cutaway', plateCode: 'Plate 5.1' },
 ];
 
 async function compressImageFileToDataUrl(file: File): Promise<string> {
@@ -379,15 +374,6 @@ export const AdminPage: React.FC = () => {
             >
               <Globe className="h-3.5 w-3.5 text-[#4EC994]" />
               <span className="font-mono">{lang === 'ar' ? 'EN' : 'AR'}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => navigateTo('report')}
-              className="inline-flex min-h-[38px] items-center gap-1.5 rounded border border-[#283342] bg-[#17202B] px-3 py-1.5 text-xs font-medium text-[#C5D1DE] hover:border-[#E2B978] cursor-pointer"
-            >
-              <FileText className="h-3.5 w-3.5 text-[#E2B978]" />
-              <span>{lang === 'ar' ? 'معاينة PDF' : 'PDF Report'}</span>
             </button>
 
             <button
@@ -1017,7 +1003,7 @@ export const AdminPage: React.FC = () => {
               <section className="grid gap-5 rounded border border-[#212A36] bg-[#131B24] p-5 md:grid-cols-2">
                 <div>
                   <label className="block text-xs font-semibold text-[#7EE2B8]">
-                    {lang === 'ar' ? 'اسم المدرسة (يظهر في المبادرة والتقرير PDF)' : 'School Name (Arabic)'}
+                    {lang === 'ar' ? 'اسم المدرسة (عربي)' : 'School Name (Arabic)'}
                   </label>
                   <input
                     type="text"

@@ -1,9 +1,8 @@
 import React, { useState } from 'react';
-import { ArrowLeft, ArrowRight, FileText, Users } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Users } from 'lucide-react';
 import { useApp } from '../contexts/AppContext.tsx';
 import { IMAGES, SERVER_COMPARISON_SUMMARY, t } from '../data/researchData.ts';
 import { VisualFrame } from '../components/VisualFrame.tsx';
-import { ResearchTeamSection } from '../components/ResearchTeamSection.tsx';
 import { SourceReferenceBar } from '../components/SourceReferenceBar.tsx';
 import { CustomSectionsRenderer } from '../components/CustomSectionsRenderer.tsx';
 
@@ -113,14 +112,6 @@ export const HomePage: React.FC = () => {
                   <Users className="h-4 w-4 text-[#40566B] dark:text-[#C18B61]" />
                   <span>{lang === 'ar' ? 'فريق البحث العلمي' : 'Research Team'}</span>
                 </button>
-                <button
-                  type="button"
-                  onClick={() => navigateTo('report')}
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded border border-[#D8D3C8] dark:border-[#2C333B] bg-[#F5F3EE] dark:bg-[#14181D] px-4 py-2.5 text-sm font-medium text-[#40566B] dark:text-[#C18B61] hover:border-[#40566B] transition-colors cursor-pointer whitespace-nowrap"
-                >
-                  <FileText className="h-4 w-4" />
-                  <span>{lang === 'ar' ? 'طباعة البحث PDF' : 'Print PDF Report'}</span>
-                </button>
               </div>
             </div>
 
@@ -130,15 +121,15 @@ export const HomePage: React.FC = () => {
                 figureNumber={lang === 'ar' ? 'لوحة 0.1' : 'Plate 0.1'}
                 alt={
                   lang === 'ar'
-                    ? 'رقاقة سيليكون عالية الكثافة ومعالج دقيق مكشوف'
-                    : 'Semiconductor silicon wafer and exposed microprocessor die'
+                    ? 'رسم توضيحي علمي يربط بين تصغير الترانزستورات على رقاقة السيليكون وكفاءة الطاقة في خوادم مراكز البيانات'
+                    : 'Scientific illustration linking silicon wafer transistor miniaturization to modern data-center server efficiency'
                 }
                 caption={
                   lang === 'ar'
-                    ? 'رقاقة سيليكون ومعالج حديث؛ تعكس الكثافة الليثوغرافية تطور التكامل من آلاف الترانزستورات إلى عشرات المليارات.'
-                    : 'Silicon wafer lithography illustrating the integration leap from thousands to tens of billions of transistors.'
+                    ? 'رسم توضيحي بحثي: تطور تكامل الترانزستورات على رقاقة السيليكون وأثره المباشر في رفع كفاءة أداء الخوادم مقابل استهلاك الكهرباء.'
+                    : 'Bespoke scientific cover diagram: silicon wafer transistor integration feeding modern enterprise server rack efficiency.'
                 }
-                aspectClass="aspect-[4/3] lg:h-full"
+                aspectClass="aspect-[16/9] lg:h-full"
                 className="h-full"
               />
             </div>
@@ -437,7 +428,9 @@ export const HomePage: React.FC = () => {
                   <div className="md:col-span-3 space-y-1">
                     <span className="font-mono text-xs font-semibold text-[#C18B61]">
                       {lang === 'ar' ? `المحور ${sectionNum}` : `Chapter ${sectionNum}`}
-                      {author ? ` · ${lang === 'ar' ? author.nameAr : author.nameEn}` : ''}
+                      {author
+                        ? ` · ${lang === 'ar' ? `إعداد: ${author.nameAr}` : `By: ${author.nameEn}`}`
+                        : ''}
                     </span>
                     <p className="text-xs font-medium text-[#40566B] dark:text-[#78918A]">
                       {chapter.subtitle[lang]}
@@ -472,9 +465,6 @@ export const HomePage: React.FC = () => {
 
       {/* Custom CMS Sections placed on Homepage */}
       <CustomSectionsRenderer placement="home" />
-
-      {/* Research Team Preview directly on Homepage */}
-      {siteConfig.showTeamSection && <ResearchTeamSection />}
     </div>
   );
 };

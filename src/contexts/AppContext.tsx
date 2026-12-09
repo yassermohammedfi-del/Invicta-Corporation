@@ -8,7 +8,6 @@ export type PageId =
   | ChapterId
   | 'references'
   | 'team'
-  | 'report'
   | 'admin';
 
 export interface BilingualString {
@@ -90,14 +89,14 @@ export const OFFICIAL_STUDENT_MEMBERS: TeamMemberConfig[] = [
     catalogCode: 'CB-01',
     nameAr: 'عبدالله راسم الحديدي المرسي',
     nameEn: 'Abdullah Rasem El-Hadidi El-Morsi',
-    chapterId: '',
+    chapterId: 'evolution',
     roleTitle: {
-      ar: 'عضو فريق البحث العلمي (الدور قابل للتحديد)',
-      en: 'Computing Research Team Member (Role Editable)',
+      ar: 'المحور 01: تطور الحواسيب والمعالجات منذ الأربعينيات حتى اليوم',
+      en: 'Chapter 01: Computer & Processor Evolution (1940s–Today)',
     },
     workSummary: {
-      ar: 'لم يُحدَّد توزيع المهمة البحثية بعد — يمكن تعيين المحور المسؤول عنه وتوثيق المساهمة الفعلية من داخل صفحة فريق البحث أو لوحة إدارة المشروع.',
-      en: 'Research task assignment is pending confirmation and can be edited from the Team page or project manager.',
+      ar: 'توثيق المراحل الخمس لتطور المعالجات (الصمامات المفرغة، الترانزستور، الدوائر المتكاملة، المعالجات الدقيقة، والمعالجات الحديثة) وتحليل الحجم والأداء والطاقة لكل عملية.',
+      en: 'Documented all five hardware evolution eras, comparing physical size, performance, and energy per computation.',
     },
     sealVariant: 1,
   },
@@ -107,14 +106,14 @@ export const OFFICIAL_STUDENT_MEMBERS: TeamMemberConfig[] = [
     catalogCode: 'CB-02',
     nameAr: 'زياد عمرو منير أحمد',
     nameEn: 'Ziad Amr Mounir Ahmed',
-    chapterId: '',
+    chapterId: 'energy',
     roleTitle: {
-      ar: 'عضو فريق البحث العلمي (الدور قابل للتحديد)',
-      en: 'Computing Research Team Member (Role Editable)',
+      ar: 'المحور 02: التحديات الفيزيائية لقانون مور وتأثيرها على الطاقة',
+      en: "Chapter 02: Physical Limits of Moore's Law & Energy",
     },
     workSummary: {
-      ar: 'لم يُحدَّد توزيع المهمة البحثية بعد — يمكن تعيين المحور المسؤول عنه وتوثيق المساهمة الفعلية من داخل صفحة فريق البحث أو لوحة إدارة المشروع.',
-      en: 'Research task assignment is pending confirmation and can be edited from the Team page or project manager.',
+      ar: 'تحليل التسرب الكهربائي وتبديد الحرارة وتوقف تحجيم دينارد وظاهرة السيليكون المظلم، ومقارنة منحنى التضاعف النظري لقانون مور بالبيانات الفعلية.',
+      en: 'Analyzed subthreshold leakage, thermal dissipation, end of Dennard scaling, Dark Silicon, and theoretical vs. actual transistor curves.',
     },
     sealVariant: 2,
   },
@@ -124,14 +123,14 @@ export const OFFICIAL_STUDENT_MEMBERS: TeamMemberConfig[] = [
     catalogCode: 'CB-03',
     nameAr: 'مصطفى أسامة نبيل فريد الدكروري',
     nameEn: 'Mostafa Osama Nabil Farid El-Dakrouri',
-    chapterId: '',
+    chapterId: 'demand',
     roleTitle: {
-      ar: 'عضو فريق البحث العلمي (الدور قابل للتحديد)',
-      en: 'Computing Research Team Member (Role Editable)',
+      ar: 'المحور 03: انتشار الخدمات الرقمية ومراكز البيانات والاستطلاع الميداني',
+      en: 'Chapter 03: Digital Services Growth, Data Centers & Survey',
     },
     workSummary: {
-      ar: 'لم يُحدَّد توزيع المهمة البحثية بعد — يمكن تعيين المحور المسؤول عنه وتوثيق المساهمة الفعلية من داخل صفحة فريق البحث أو لوحة إدارة المشروع.',
-      en: 'Research task assignment is pending confirmation and can be edited from the Team page or project manager.',
+      ar: 'دراسة توسع الحوسبة السحابية والذكاء الاصطناعي والهواتف الذكية (2010–2025) ودور مراكز البيانات ومعامل PUE مع إعداد الاستبيان الميداني المرتبط بـ Cloud SQL.',
+      en: 'Studied cloud, AI, and smartphone expansion (2010–2025), data center PUE metrics, and the live Cloud SQL field survey.',
     },
     sealVariant: 3,
   },
@@ -141,14 +140,14 @@ export const OFFICIAL_STUDENT_MEMBERS: TeamMemberConfig[] = [
     catalogCode: 'CB-04',
     nameAr: 'ياسر محمد جمعه محمود',
     nameEn: 'Yasser Mohamed Gomaa Mahmoud',
-    chapterId: '',
+    chapterId: 'servers',
     roleTitle: {
-      ar: 'عضو فريق البحث العلمي (الدور قابل للتحديد)',
-      en: 'Computing Research Team Member (Role Editable)',
+      ar: 'المحور 04: المقارنة الكمية والنوعية للخوادم وفق SPECpower_ssj2008',
+      en: 'Chapter 04: Quantitative & Qualitative Server Comparison',
     },
     workSummary: {
-      ar: 'لم يُحدَّد توزيع المهمة البحثية بعد — يمكن تعيين المحور المسؤول عنه وتوثيق المساهمة الفعلية من داخل صفحة فريق البحث أو لوحة إدارة المشروع.',
-      en: 'Research task assignment is pending confirmation and can be edited from the Team page or project manager.',
+      ar: 'إجراء المقارنة الكمية والنوعية بين خادم Dell PowerEdge R610 (2010) وخادم Dell PowerEdge R7615 الحديث وفق معيار SPECpower_ssj2008 الرسمي.',
+      en: 'Conducted the quantitative and architectural SPECpower_ssj2008 comparison between Dell PowerEdge R610 (2010) and R7615.',
     },
     sealVariant: 4,
   },
@@ -158,14 +157,14 @@ export const OFFICIAL_STUDENT_MEMBERS: TeamMemberConfig[] = [
     catalogCode: 'CB-05',
     nameAr: 'إياد شادي أحمد عبد الدايم',
     nameEn: 'Eyad Shady Ahmed Abdel-Dayem',
-    chapterId: '',
+    chapterId: 'accelerators',
     roleTitle: {
-      ar: 'عضو فريق البحث العلمي (الدور قابل للتحديد)',
-      en: 'Computing Research Team Member (Role Editable)',
+      ar: 'المحور 05: تقييم مسرعات GPU و TPU والخلاصة البحثية النهائية',
+      en: 'Chapter 05: GPU & TPU Accelerators & Final Conclusion',
     },
     workSummary: {
-      ar: 'لم يُحدَّد توزيع المهمة البحثية بعد — يمكن تعيين المحور المسؤول عنه وتوثيق المساهمة الفعلية من داخل صفحة فريق البحث أو لوحة إدارة المشروع.',
-      en: 'Research task assignment is pending confirmation and can be edited from the Team page or project manager.',
+      ar: 'تقييم كفاءة الطاقة وآلية العمل في CPU وGPU وTPU وتحليل قيودها الستة وصياغة الخلاصة النهائية المجيبة عن السؤال البحثي.',
+      en: 'Evaluated CPU vs. GPU vs. TPU energy efficiency, six deployment limitations, and the final executive research synthesis.',
     },
     sealVariant: 5,
   },
@@ -201,7 +200,7 @@ export const DEFAULT_SITE_CONFIG: SiteCmsConfig = {
   supervisorNoteAr: 'المشروع الأول في مادة البرمجة والذكاء الاصطناعي — الصف الثاني بكالوريا 2026–2027',
   supervisorNoteEn: 'First Research Project in Programming & AI — Grade 11 (2026–2027)',
   referenceAccessDate: '2026-12-09',
-  showTeamSection: true,
+  showTeamSection: false,
   showLabSection: true,
   showBaselineTable: true,
   deletedChapters: [],
@@ -309,12 +308,18 @@ function mergeConfig(raw: Partial<SiteCmsConfig> | null): SiteCmsConfig {
           const incomingCid: ChapterId | '' =
             typeof m?.chapterId === 'string' && VALID_CHAPTERS.has(m.chapterId as ChapterId)
               ? (m.chapterId as ChapterId)
-              : '';
+              : base.chapterId;
+          const isPlaceholderRole =
+            !m?.roleTitle?.ar || m.roleTitle.ar.includes('الدور قابل للتحديد');
+          const isPlaceholderSummary =
+            !m?.workSummary?.ar || m.workSummary.ar.startsWith('لم يُحدَّد توزيع المهمة البحثية بعد');
           return {
             ...base,
             chapterId: incomingCid,
-            roleTitle: { ...base.roleTitle, ...(m?.roleTitle || {}) },
-            workSummary: { ...base.workSummary, ...(m?.workSummary || {}) },
+            roleTitle: isPlaceholderRole ? base.roleTitle : { ...base.roleTitle, ...m.roleTitle },
+            workSummary: isPlaceholderSummary
+              ? base.workSummary
+              : { ...base.workSummary, ...m.workSummary },
           };
         })
       : OFFICIAL_STUDENT_MEMBERS;
@@ -420,7 +425,6 @@ const VALID_PAGES: Set<PageId> = new Set([
   'accelerators',
   'references',
   'team',
-  'report',
 ]);
 
 function parseHashRoute(): PageId {

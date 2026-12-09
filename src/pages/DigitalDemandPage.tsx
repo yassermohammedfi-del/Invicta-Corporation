@@ -19,6 +19,7 @@ import {
   US_DATACENTER_LBNL,
 } from '../data/researchData.ts';
 import { VisualFrame } from '../components/VisualFrame.tsx';
+import { DataCenterPueDiagram } from '../components/TechnicalDiagrams.tsx';
 import { SourceReferenceBar } from '../components/SourceReferenceBar.tsx';
 
 interface SurveySummary {
@@ -256,20 +257,18 @@ export const DigitalDemandPage: React.FC = () => {
     <div className="mx-auto max-w-7xl space-y-16 px-4 py-12 sm:px-6 lg:px-8">
       {/* Header */}
       <header className="space-y-3 border-b border-[#D8D3C8] dark:border-[#2C333B] pb-8">
-        <div className="flex flex-wrap items-center gap-2 text-xs text-[#565F66] dark:text-[#A4AAB0]">
-          <span className="font-mono font-semibold text-[#C18B61]">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <span className="font-mono text-xs font-semibold text-[#C18B61]">
             {lang === 'ar' ? 'المحور البحثي 03' : 'Research Chapter 03'}
           </span>
-          <span aria-hidden="true">·</span>
-          <span>
-            {author
-              ? lang === 'ar'
-                ? `إعداد: ${author.nameAr}`
-                : `Prepared by: ${author.nameEn}`
-              : lang === 'ar'
-                ? siteConfig.teamNameAr
-                : siteConfig.teamNameEn}
-          </span>
+          {author && (
+            <div className="inline-flex items-center gap-2 rounded border border-[#D8D3C8] dark:border-[#2C333B] bg-[#FAF9F6] dark:bg-[#1C2128] px-3 py-1.5 text-xs">
+              <span className="font-mono text-[#78918A]">{author.catalogCode}</span>
+              <span className="font-bold text-[#252B30] dark:text-[#EAE6DD]">
+                {lang === 'ar' ? `إعداد الطالب: ${author.nameAr}` : `Prepared by: ${author.nameEn}`}
+              </span>
+            </div>
+          )}
         </div>
         <h1 className="text-balance text-3xl font-bold text-[#252B30] dark:text-[#EAE6DD] sm:text-4xl">
           {siteConfig.chapters.demand.title[lang]}
@@ -318,22 +317,24 @@ export const DigitalDemandPage: React.FC = () => {
 
       {/* Distinct Editorial Layout 3: Wide Data Center Plate + Comparative Data Table 3.1 */}
       <section className="grid items-start gap-10 lg:grid-cols-12">
-        <div className="lg:col-span-5">
+        <div className="space-y-6 lg:col-span-5">
           <VisualFrame
             src={resolveImage('datacenter', IMAGES.datacenter)}
             figureNumber={lang === 'ar' ? 'لوحة 3.1' : 'Plate 3.1'}
             alt={
               lang === 'ar'
-                ? 'ممر خوادم في مركز بيانات فائق النطاق'
-                : 'Hyperscale data center server aisle'
+                ? 'مقطع توضيحي يربط الهواتف الذكية والسحابة والذكاء الاصطناعي بقاعة خوادم مركز البيانات وتبريده'
+                : 'Architectural cutaway linking smartphones, cloud services, and AI models to a hyperscale data center hall'
             }
             caption={
               lang === 'ar'
-                ? 'مراكز البيانات الحديثة: أدى تحسن معامل PUE من ~2.0 إلى ~1.56 إلى استقرار نسبي في الكهرباء بين 2010 و2018 قبل صعود أعباء الذكاء الاصطناعي.'
-                : 'Modern data center corridor: PUE improvements from ~2.0 to ~1.56 stabilized growth until AI workloads accelerated demand.'
+                ? 'من الهواتف الذكية والذكاء الاصطناعي إلى مراكز البيانات: تتدفق الطلبات الرقمية إلى صفوف الخوادم التي تتطلب تبريدًا هوائيًا مستمرًا وتغذية كهربائية عالية.'
+                : 'Digital service pipeline: mobile devices, cloud workloads, and AI compute streaming into cooled hyperscale server aisles.'
             }
-            aspectClass="aspect-[16/10]"
+            aspectClass="aspect-[16/9]"
           />
+
+          <DataCenterPueDiagram lang={lang} />
         </div>
 
         <div className="space-y-4 lg:col-span-7">

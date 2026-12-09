@@ -13,6 +13,7 @@ import {
 import { useApp } from '../contexts/AppContext.tsx';
 import { IMAGES, TRANSISTOR_GROWTH_DATA } from '../data/researchData.ts';
 import { VisualFrame } from '../components/VisualFrame.tsx';
+import { LeakageAndDarkSiliconDiagram } from '../components/TechnicalDiagrams.tsx';
 import { SourceReferenceBar } from '../components/SourceReferenceBar.tsx';
 
 export const EnergyLimitsPage: React.FC = () => {
@@ -47,20 +48,18 @@ export const EnergyLimitsPage: React.FC = () => {
     <div className="mx-auto max-w-7xl space-y-16 px-4 py-12 sm:px-6 lg:px-8">
       {/* Header */}
       <header className="space-y-3 border-b border-[#D8D3C8] dark:border-[#2C333B] pb-8">
-        <div className="flex flex-wrap items-center gap-2 text-xs text-[#565F66] dark:text-[#A4AAB0]">
-          <span className="font-mono font-semibold text-[#C18B61]">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <span className="font-mono text-xs font-semibold text-[#C18B61]">
             {lang === 'ar' ? 'المحور البحثي 02' : 'Research Chapter 02'}
           </span>
-          <span aria-hidden="true">·</span>
-          <span>
-            {author
-              ? lang === 'ar'
-                ? `إعداد: ${author.nameAr}`
-                : `Prepared by: ${author.nameEn}`
-              : lang === 'ar'
-                ? siteConfig.teamNameAr
-                : siteConfig.teamNameEn}
-          </span>
+          {author && (
+            <div className="inline-flex items-center gap-2 rounded border border-[#D8D3C8] dark:border-[#2C333B] bg-[#FAF9F6] dark:bg-[#1C2128] px-3 py-1.5 text-xs">
+              <span className="font-mono text-[#78918A]">{author.catalogCode}</span>
+              <span className="font-bold text-[#252B30] dark:text-[#EAE6DD]">
+                {lang === 'ar' ? `إعداد الطالب: ${author.nameAr}` : `Prepared by: ${author.nameEn}`}
+              </span>
+            </div>
+          )}
         </div>
         <h1 className="text-balance text-3xl font-bold text-[#252B30] dark:text-[#EAE6DD] sm:text-4xl">
           {siteConfig.chapters.energy.title[lang]}
@@ -97,16 +96,18 @@ export const EnergyLimitsPage: React.FC = () => {
             figureNumber={lang === 'ar' ? 'لوحة 2.1' : 'Plate 2.1'}
             alt={
               lang === 'ar'
-                ? 'تصوير حراري بالأشعة تحت الحمراء لشريحة معالج'
-                : 'Infrared thermal distribution across a dense microprocessor die'
+                ? 'مقطع توضيحي لتوزيع الحرارة النشطة والسيليكون المظلم والتسرب الكمومي على الشريحة'
+                : 'Cutaway illustration of active heated cores, Dark Silicon idle blocks, and nanometer gate leakage tunneling'
             }
             caption={
               lang === 'ar'
-                ? 'توزيع البؤر الحرارية على شريحة سيليكون: يفرض تركز القدرة في النوى النشطة حدودًا صارمة على التبريد الهوائي.'
-                : 'Thermal hotspot distribution across active execution cores illustrating heat-flux concentration limits.'
+                ? 'رسم مقطعي للحدود الفيزيائية: تتركز الحرارة في النوى النشطة (نحاسي) مقابل بقاء أجزاء غير مشغلة (السيليكون المظلم - أزرق) مع تسرب الإلكترونات عبر العازل النانومتري.'
+                : 'Physical scaling cutaway: concentrated heat flux across active tiles (copper) vs. throttled Dark Silicon tiles (slate blue) and zoomed nanometer gate leakage.'
             }
             aspectClass="aspect-video"
           />
+
+          <LeakageAndDarkSiliconDiagram lang={lang} />
 
           {/* Scientific Limits Table */}
           <div className="space-y-3">
