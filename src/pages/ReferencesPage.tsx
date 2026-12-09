@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { ExternalLink, Search } from 'lucide-react';
 import { useApp } from '../contexts/AppContext.tsx';
 import { REFERENCES_LIST, ReferenceItem, t } from '../data/researchData.ts';
+import { GoogleDriveExplorer } from '../components/GoogleDriveExplorer.tsx';
 
 type RefCategory = 'all' | ReferenceItem['category'];
 
@@ -49,82 +50,93 @@ export const ReferencesPage: React.FC = () => {
         </p>
       </header>
 
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex flex-wrap gap-1 rounded border border-[#D8D3C8] dark:border-[#2C333B] bg-[#ECE9E2] dark:bg-[#14181D] p-1">
-          {categories.map((cat) => (
-            <button
-              key={cat.id}
-              type="button"
-              onClick={() => setCategory(cat.id)}
-              className={`rounded-sm px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
-                category === cat.id
-                  ? 'bg-[#40566B] text-white'
-                  : 'text-[#565F66] dark:text-[#A4AAB0] hover:text-[#252B30] dark:hover:text-[#EAE6DD]'
-              }`}
-            >
-              {cat.label[lang]}
-            </button>
-          ))}
+      {/* Google Drive Integration Section */}
+      <GoogleDriveExplorer />
+
+      <div className="space-y-6">
+        <div className="flex items-center justify-between">
+          <h2 className="text-xl font-bold text-[#252B30] dark:text-[#EAE6DD]">
+            {lang === 'ar' ? 'المراجع الأساسية المعتمدة' : 'Verified Core Citations'}
+          </h2>
         </div>
 
-        <div className="relative w-full lg:w-72">
-          <Search className="pointer-events-none absolute top-1/2 start-3 h-4 w-4 -translate-y-1/2 text-[#565F66]" />
-          <input
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={lang === 'ar' ? 'تصفية المراجع...' : 'Filter citations...'}
-            className="w-full rounded border border-[#D8D3C8] dark:border-[#2C333B] bg-[#FAF9F6] dark:bg-[#1C2128] py-2 ps-9 pe-3 text-sm text-[#252B30] dark:text-[#EAE6DD] placeholder:text-[#565F66] focus:border-[#40566B] focus:outline-none"
-          />
-        </div>
-      </div>
-
-      <div className="divide-y divide-[#D8D3C8] dark:divide-[#2C333B] rounded border border-[#D8D3C8] dark:border-[#2C333B] bg-[#FAF9F6] dark:bg-[#1C2128]">
-        {filtered.length === 0 ? (
-          <div className="p-10 text-center text-sm text-[#565F66] dark:text-[#A4AAB0]">
-            {lang === 'ar' ? 'لا توجد مراجع مطابقة لبحثك.' : 'No references match your filter.'}
-          </div>
-        ) : (
-          filtered.map((ref, idx) => (
-            <article
-              key={ref.id}
-              className="flex flex-col gap-4 p-6 sm:flex-row sm:items-start sm:justify-between"
-            >
-              <div className="space-y-2">
-                <div className="flex flex-wrap items-center gap-2 text-xs text-[#565F66] dark:text-[#A4AAB0]">
-                  <span className="font-mono font-semibold text-[#C18B61]">
-                    [{String(idx + 1).padStart(2, '0')}]
-                  </span>
-                  <span>{ref.authorsOrOrg}</span>
-                  <span aria-hidden="true">·</span>
-                  <span className="font-mono">{ref.year}</span>
-                  <span aria-hidden="true">·</span>
-                  <span>{ref.publication}</span>
-                </div>
-                <h2 className="text-base font-bold text-[#252B30] dark:text-[#EAE6DD]" dir="ltr">
-                  {ref.title}
-                </h2>
-                <p className="text-xs font-semibold text-[#40566B] dark:text-[#78918A]">
-                  {lang === 'ar' ? 'المحور المدعوم: ' : 'Supported Topic: '}
-                  {t(ref.supportedTopic, lang)}
-                </p>
-                <p className="text-sm leading-relaxed text-[#565F66] dark:text-[#B8BEC4]">
-                  {t(ref.relevance, lang)}
-                </p>
-              </div>
-
-              <a
-                href={ref.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex shrink-0 items-center gap-1.5 rounded border border-[#D8D3C8] dark:border-[#2C333B] bg-[#F5F3EE] dark:bg-[#14181D] px-3.5 py-2 text-xs font-medium text-[#40566B] dark:text-[#EAE6DD] hover:border-[#40566B] transition-colors whitespace-nowrap"
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex flex-wrap gap-1 rounded border border-[#D8D3C8] dark:border-[#2C333B] bg-[#ECE9E2] dark:bg-[#14181D] p-1">
+            {categories.map((cat) => (
+              <button
+                key={cat.id}
+                type="button"
+                onClick={() => setCategory(cat.id)}
+                className={`rounded-sm px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                  category === cat.id
+                    ? 'bg-[#40566B] text-white'
+                    : 'text-[#565F66] dark:text-[#A4AAB0] hover:text-[#252B30] dark:hover:text-[#EAE6DD]'
+                }`}
               >
-                <span>{lang === 'ar' ? 'فتح المصدر' : 'Open Source'}</span>
-                <ExternalLink className="h-3.5 w-3.5" />
-              </a>
-            </article>
-          ))
-        )}
+                {cat.label[lang]}
+              </button>
+            ))}
+          </div>
+
+          <div className="relative w-full lg:w-72">
+            <Search className="pointer-events-none absolute top-1/2 start-3 h-4 w-4 -translate-y-1/2 text-[#565F66]" />
+            <input
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={lang === 'ar' ? 'تصفية المراجع...' : 'Filter citations...'}
+              className="w-full rounded border border-[#D8D3C8] dark:border-[#2C333B] bg-[#FAF9F6] dark:bg-[#1C2128] py-2 ps-9 pe-3 text-sm text-[#252B30] dark:text-[#EAE6DD] placeholder:text-[#565F66] focus:border-[#40566B] focus:outline-none"
+            />
+          </div>
+        </div>
+
+        <div className="divide-y divide-[#D8D3C8] dark:divide-[#2C333B] rounded border border-[#D8D3C8] dark:border-[#2C333B] bg-[#FAF9F6] dark:bg-[#1C2128]">
+          {filtered.length === 0 ? (
+            <div className="p-10 text-center text-sm text-[#565F66] dark:text-[#A4AAB0]">
+              {lang === 'ar' ? 'لا توجد مراجع مطابقة لبحثك.' : 'No references match your filter.'}
+            </div>
+          ) : (
+            filtered.map((ref, idx) => (
+              <article
+                key={ref.id}
+                className="flex flex-col gap-4 p-6 sm:flex-row sm:items-start sm:justify-between"
+              >
+                <div className="space-y-2">
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-[#565F66] dark:text-[#A4AAB0]">
+                    <span className="font-mono font-semibold text-[#C18B61]">
+                      [{String(idx + 1).padStart(2, '0')}]
+                    </span>
+                    <span>{ref.authorsOrOrg}</span>
+                    <span aria-hidden="true">·</span>
+                    <span className="font-mono">{ref.year}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{ref.publication}</span>
+                  </div>
+                  <h3 className="text-base font-bold text-[#252B30] dark:text-[#EAE6DD]" dir="ltr">
+                    {ref.title}
+                  </h3>
+                  <p className="text-xs font-semibold text-[#40566B] dark:text-[#78918A]">
+                    {lang === 'ar' ? 'المحور المدعوم: ' : 'Supported Topic: '}
+                    {t(ref.supportedTopic, lang)}
+                  </p>
+                  <p className="text-sm leading-relaxed text-[#565F66] dark:text-[#B8BEC4]">
+                    {t(ref.relevance, lang)}
+                  </p>
+                </div>
+
+                <a
+                  href={ref.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded border border-[#D8D3C8] dark:border-[#2C333B] bg-[#F5F3EE] dark:bg-[#14181D] px-3.5 py-2 text-xs font-medium text-[#40566B] dark:text-[#EAE6DD] hover:border-[#40566B] transition-colors whitespace-nowrap"
+                >
+                  <span>{lang === 'ar' ? 'فتح المصدر' : 'Open Source'}</span>
+                  <ExternalLink className="h-3.5 w-3.5" />
+                </a>
+              </article>
+            ))
+          )}
+        </div>
       </div>
     </div>
   );

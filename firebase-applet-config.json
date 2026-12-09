@@ -3,6 +3,7 @@
   "appId": "1:864965927341:web:7c03ca71ab79047f6c4124",
   "apiKey": "AIzaSyBAMBKMXitTDVbEYZ-MLherm58XwTm6oEY",
   "authDomain": "dev-intelligence-v7cvm.firebaseapp.com",
+  "firestoreDatabaseId": "ai-studio-mooreslawresearc-4cdb1172-547c-402b-b0fc-e17439d7cf39",
   "storageBucket": "dev-intelligence-v7cvm.firebasestorage.app",
   "messagingSenderId": "864965927341",
   "measurementId": "",

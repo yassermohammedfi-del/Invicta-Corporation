@@ -383,8 +383,23 @@ function loadSavedSiteConfig(): SiteCmsConfig {
   }
 }
 
-export function isValidClientImageSrc(url: string): boolean {
+export function normalizeImageUrl(url: string): string {
   const trimmed = url.trim();
+  if (!trimmed) return '';
+  const gdriveFileMatch = trimmed.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+  if (gdriveFileMatch && gdriveFileMatch[1]) {
+    return `https://lh3.googleusercontent.com/d/${gdriveFileMatch[1]}`;
+  }
+  const gdriveParamMatch = trimmed.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+  if (gdriveParamMatch && gdriveParamMatch[1]) {
+    return `https://lh3.googleusercontent.com/d/${gdriveParamMatch[1]}`;
+  }
+  return trimmed;
+}
+
+export function isValidClientImageSrc(url: string): boolean {
+  const normalized = normalizeImageUrl(url);
+  const trimmed = normalized.trim();
   if (!trimmed) return false;
   if (trimmed.startsWith('/src/assets/')) return true;
   if (/^https:\/\/[^\s<>"']+$/i.test(trimmed)) return true;
@@ -563,7 +578,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     (imageKey: string, fallbackUrl: string): string => {
       const override = siteConfig.imageOverrides?.[imageKey];
       if (override && isValidClientImageSrc(override)) {
-        return override.trim();
+        return normalizeImageUrl(override);
       }
       return fallbackUrl;
     },

@@ -879,10 +879,10 @@ export const AdminPage: React.FC = () => {
                       ? 'إدارة صور الموقع واللوحات العلمية (استبدال أو رفع صور جديدة)'
                       : 'Site Plates & Media Manager (Replace or Upload Images)'}
                   </h2>
-                  <p className="mt-1 text-xs text-[#8B98A8]">
+                  <p className="mt-1 text-xs text-[#8B98A8] space-y-1">
                     {lang === 'ar'
-                      ? 'يمكنك رفع صورة مباشرة من جهازك (يتم ضغطها تلقائيًا) أو إدخال رابط https آمن لأي لوحة علمية، ثم حفظها على السحابة عبر زر «نشر إلى Cloud SQL».'
-                      : 'Upload a compressed JPEG/PNG/WebP image directly or paste an https:// URL for any visual plate.'}
+                      ? 'يمكنك رفع صورة مباشرة من جهازك (يتم ضغطها تلقائيًا)، أو لصق رابط مشاركة Google Drive (سيتم تحويله وتكييفه تلقائيًا ليعمل لدى الجميع)، أو إدخال رابط https آمن لأي لوحة علمية، ثم حفظها ونشرها على قاعدة البيانات عبر زر «نشر إلى Cloud SQL» لتظهر لجميع الزوار.'
+                      : 'Upload a compressed image directly, paste any Google Drive sharing link (auto-converted for public view), or paste an https:// URL, then click «Publish to Cloud SQL» to persist for all visitors.'}
                   </p>
                 </div>
 
