@@ -78,12 +78,12 @@ export interface SearchableEntry {
 }
 
 export const IMAGES = {
-  heroWafer: '/src/assets/images/hero_moore_servers_plate_1796840350245.jpg',
-  evolutionOverview: '/src/assets/images/evolution_five_eras_plate_1796840352723.jpg',
-  thermalDie: '/src/assets/images/thermal_dark_silicon_plate_1796840352134.jpg',
-  datacenter: '/src/assets/images/digital_demand_datacenter_plate_1796840352915.jpg',
-  serverChassis: '/src/assets/images/server_chassis_cutaway_plate_1796840354830.jpg',
-  gpuModule: '/src/assets/images/ai_accelerator_architecture_plate_1796840354576.jpg',
+  heroWafer: './images/hero_moore_servers_plate_1796840350245.jpg',
+  evolutionOverview: './images/evolution_five_eras_plate_1796840352723.jpg',
+  thermalDie: './images/thermal_dark_silicon_plate_1796840352134.jpg',
+  datacenter: './images/digital_demand_datacenter_plate_1796840352915.jpg',
+  serverChassis: './images/server_chassis_cutaway_plate_1796840354830.jpg',
+  gpuModule: './images/ai_accelerator_architecture_plate_1796840354576.jpg',
 };
 
 export const NAV_ITEMS: Array<{ id: PageId; label: BilingualText }> = [
