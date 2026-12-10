@@ -414,11 +414,7 @@ export function isValidClientImageSrc(url: string): boolean {
   const normalized = normalizeImageUrl(url);
   const trimmed = normalized.trim();
   if (!trimmed) return false;
-  if (
-    trimmed.startsWith('/src/assets/') ||
-    trimmed.startsWith('./assets/') ||
-    trimmed.startsWith('./images/')
-  ) {
+  if (trimmed.startsWith('./assets/') || trimmed.startsWith('./images/')) {
     return true;
   }
   if (/^https:\/\/[^\s<>"']+$/i.test(trimmed)) return true;

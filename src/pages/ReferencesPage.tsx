@@ -2,7 +2,6 @@ import React, { useMemo, useState } from 'react';
 import { ExternalLink, Search } from 'lucide-react';
 import { useApp } from '../contexts/AppContext.tsx';
 import { REFERENCES_LIST, ReferenceItem, t } from '../data/researchData.ts';
-import { GoogleDriveExplorer } from '../components/GoogleDriveExplorer.tsx';
 
 type RefCategory = 'all' | ReferenceItem['category'];
 
@@ -49,9 +48,6 @@ export const ReferencesPage: React.FC = () => {
             : `Complete primary bibliography cited by ${siteConfig.teamNameEn} across the five research sections.`}
         </p>
       </header>
-
-      {/* Google Drive Integration Section */}
-      <GoogleDriveExplorer />
 
       <div className="space-y-6">
         <div className="flex items-center justify-between">

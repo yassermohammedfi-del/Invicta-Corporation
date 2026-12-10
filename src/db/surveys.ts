@@ -1,4 +1,4 @@
-import { and, desc, eq } from 'drizzle-orm';
+import { desc, eq } from 'drizzle-orm';
 import { db } from './index.ts';
 import { surveyResponses } from './schema.ts';
 
@@ -54,33 +54,6 @@ export async function createSurveyResponse(userId: number, input: SurveyInput) {
   }
 }
 
-export async function getUserSurveyResponses(userId: number) {
-  try {
-    return await db
-      .select()
-      .from(surveyResponses)
-      .where(eq(surveyResponses.userId, userId))
-      .orderBy(desc(surveyResponses.createdAt))
-      .limit(25);
-  } catch (error) {
-    console.error('Database query failed in getUserSurveyResponses:', error);
-    throw new Error('Failed to fetch user survey responses.', { cause: error });
-  }
-}
-
-export async function deleteUserSurveyResponse(id: number, userId: number) {
-  try {
-    const deleted = await db
-      .delete(surveyResponses)
-      .where(and(eq(surveyResponses.id, id), eq(surveyResponses.userId, userId)))
-      .returning();
-
-    return deleted[0] ?? null;
-  } catch (error) {
-    console.error('Database delete failed in deleteUserSurveyResponse:', error);
-    throw new Error('Failed to delete survey response.', { cause: error });
-  }
-}
 
 export async function getSurveyAggregateSummary(): Promise<SurveySummary> {
   try {

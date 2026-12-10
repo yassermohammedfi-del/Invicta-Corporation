@@ -1,10 +1,9 @@
 import React from 'react';
-import { Sparkles } from 'lucide-react';
 import { useApp } from '../contexts/AppContext.tsx';
 import { NAV_ITEMS, t } from '../data/researchData.ts';
 
 export const Footer: React.FC = () => {
-  const { lang, navigateTo, siteConfig, openIntroSplash } = useApp();
+  const { lang, navigateTo, siteConfig } = useApp();
 
   return (
     <footer className="print:hidden border-t border-[#D8D3C8] dark:border-[#2C333B] bg-[#ECE9E2] dark:bg-[#101419]">
@@ -74,21 +73,11 @@ export const Footer: React.FC = () => {
               ? `${siteConfig.teamNameAr} — ${siteConfig.teamNameEn}`
               : `${siteConfig.teamNameEn} — ${siteConfig.teamNameAr}`}
           </span>
-          <div className="flex flex-wrap items-center gap-4">
-            <button
-              type="button"
-              onClick={openIntroSplash}
-              className="inline-flex items-center gap-1.5 rounded border border-[#D8D3C8] dark:border-[#2C333B] bg-[#FAF9F6] dark:bg-[#14181D] px-3 py-1.5 text-xs font-semibold text-[#40566B] dark:text-[#C18B61] hover:border-[#40566B] transition-colors cursor-pointer"
-            >
-              <Sparkles className="h-3.5 w-3.5" />
-              <span>{lang === 'ar' ? 'عرض شاشة الترحيب والبداية' : 'Replay Welcome Intro'}</span>
-            </button>
-            <span>
-              {lang === 'ar'
-                ? 'البيانات القياسية موثقة وفق SPECpower_ssj2008 وIEA وLBNL'
-                : 'Benchmarks & estimates strictly cited from SPEC.org, IEA, and LBNL'}
-            </span>
-          </div>
+          <span>
+            {lang === 'ar'
+              ? 'البيانات القياسية موثقة وفق SPECpower_ssj2008 وIEA وLBNL'
+              : 'Benchmarks & estimates strictly cited from SPEC.org, IEA, and LBNL'}
+          </span>
         </div>
       </div>
     </footer>

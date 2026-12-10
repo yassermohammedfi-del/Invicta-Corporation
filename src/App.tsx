@@ -20,7 +20,6 @@ import { AcceleratorsPage } from './pages/AcceleratorsPage.tsx';
 import { ReferencesPage } from './pages/ReferencesPage.tsx';
 import { TeamPage } from './pages/TeamPage.tsx';
 import { AdminPage } from './pages/AdminPage.tsx';
-import { WelcomeSplashModal } from './components/WelcomeSplashModal.tsx';
 
 const PageRouter: React.FC = () => {
   const { currentPage } = useApp();
@@ -57,7 +56,6 @@ const PageRouter: React.FC = () => {
           : 'flex min-h-screen flex-col bg-[#F5F3EE] text-[#252B30] dark:bg-[#14181D] dark:text-[#EAE6DD]'
       }
     >
-      <WelcomeSplashModal />
       {!isStudio && <Navbar />}
       <main className="flex-1">
         <AnimatePresence mode="wait">
