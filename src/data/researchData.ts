@@ -136,8 +136,8 @@ export const STUDENT_DIVISIONS: StudentDivision[] = [
     },
     title: { ar: 'انتشار الخدمات الرقمية واستهلاك مراكز البيانات', en: 'Digital Service Adoption & Data Center Energy' },
     deliverables: {
-      ar: 'مقارنة 2010 و2025، تحليل تقارير IEA وLBNL، واستبيان بحثي محفوظ بقاعدة Cloud SQL.',
-      en: '2010–2025 IEA/LBNL data center analysis alongside a live PostgreSQL field survey.',
+      ar: 'مقارنة 2010 و2025، تحليل تقارير IEA وLBNL، واستبيان بحثي ميداني تفاعلي.',
+      en: '2010–2025 IEA/LBNL data center analysis alongside a live field survey.',
     },
   },
   {
@@ -758,10 +758,10 @@ export const SEARCHABLE_INDEX: SearchableEntry[] = [
     page: 'demand',
     title: { ar: '3. الخدمات الرقمية ومراكز البيانات والاستطلاع الميداني', en: '3. Digital Services, Data Centers & Survey' },
     snippet: {
-      ar: 'السحابة والذكاء الاصطناعي والهواتف (2010–2025)، دور مراكز البيانات والخوادم، واستطلاع Cloud SQL الفعلي.',
-      en: 'Cloud, AI, and mobile expansion (2010–2025), role of data centers, and Cloud SQL field survey.',
+      ar: 'السحابة والذكاء الاصطناعي والهواتف (2010–2025)، دور مراكز البيانات والخوادم، والاستطلاع الميداني التفاعلي.',
+      en: 'Cloud, AI, and mobile expansion (2010–2025), role of data centers, and live field survey.',
     },
-    keywords: ['survey', 'استبيان', 'استطلاع', 'iea', 'lbnl', 'pue', '415', '176', 'مراكز البيانات', 'sql'],
+    keywords: ['survey', 'استبيان', 'استطلاع', 'iea', 'lbnl', 'pue', '415', '176', 'مراكز البيانات'],
   },
   {
     id: 's-servers',

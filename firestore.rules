@@ -1,0 +1,116 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        (request.auth.token.email == 'yassermohammedfi@gmail.com' && request.auth.token.email_verified == true) ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidSurveyResponse(data) {
+      return data.keys().hasAll([
+        'respondentRole',
+        'dailyCloudHours',
+        'aiToolsFrequency',
+        'connectedDevices',
+        'primaryDigitalService',
+        'energyAwareness',
+        'prefersEfficiencyOverSpeed',
+        'isPublic',
+        'createdAt'
+      ])
+      && data.keys().hasOnly([
+        'respondentRole',
+        'dailyCloudHours',
+        'aiToolsFrequency',
+        'connectedDevices',
+        'primaryDigitalService',
+        'energyAwareness',
+        'prefersEfficiencyOverSpeed',
+        'notes',
+        'isPublic',
+        'createdAt'
+      ])
+      && data.respondentRole is string
+      && data.respondentRole.size() <= 32
+      && data.respondentRole in ['student', 'researcher', 'engineer', 'faculty', 'other']
+      && data.dailyCloudHours is int
+      && data.dailyCloudHours >= 1
+      && data.dailyCloudHours <= 24
+      && data.aiToolsFrequency is string
+      && data.aiToolsFrequency.size() <= 16
+      && data.aiToolsFrequency in ['never', 'weekly', 'daily', 'heavy']
+      && data.connectedDevices is int
+      && data.connectedDevices >= 1
+      && data.connectedDevices <= 25
+      && data.primaryDigitalService is string
+      && data.primaryDigitalService.size() <= 32
+      && data.primaryDigitalService in ['ai_assistants', 'video_streaming', 'cloud_storage', 'academic_compute', 'social_mobile']
+      && data.energyAwareness is int
+      && data.energyAwareness >= 1
+      && data.energyAwareness <= 5
+      && data.prefersEfficiencyOverSpeed is bool
+      && data.isPublic is bool
+      && data.isPublic == true
+      && (!('notes' in data) || (data.notes is string && data.notes.size() <= 500))
+      && data.createdAt == request.time;
+    }
+
+    function isValidSiteCms(data) {
+      return data.keys().hasAll(['config', 'updatedByUid', 'updatedAt'])
+      && data.keys().hasOnly(['config', 'updatedByUid', 'updatedAt'])
+      && data.config is map
+      && data.updatedByUid is string
+      && data.updatedByUid.size() <= 128
+      && data.updatedByUid == request.auth.uid
+      && data.updatedAt == request.time;
+    }
+
+    match /survey_responses/{responseId} {
+      allow get: if isValidId(responseId) && (existing().isPublic == true || isAdmin());
+      allow list: if existing().isPublic == true || isAdmin();
+      allow create: if isValidId(responseId) && isValidSurveyResponse(incoming());
+      allow update: if false;
+      allow delete: if isValidId(responseId) && isAdmin();
+    }
+
+    match /site_cms/{configKey} {
+      allow get: if isValidId(configKey) && configKey == 'default';
+      allow list: if false;
+      allow create, update: if isValidId(configKey) && configKey == 'default' && isAdmin() && isValidSiteCms(incoming());
+      allow delete: if false;
+    }
+
+    match /admins/{adminUid} {
+      allow get: if isValidId(adminUid) && isSignedIn() && request.auth.uid == adminUid;
+      allow list, write: if false;
+    }
+
+    match /test/{docId} {
+      allow get: if isValidId(docId) && docId == 'connection';
+      allow list, write: if false;
+    }
+  }
+}

@@ -160,3 +160,41 @@ export async function getSurveyAggregateSummary(): Promise<SurveySummary> {
     throw new Error('Failed to load survey summary.', { cause: error });
   }
 }
+
+export async function getAllSurveyResponses(limitCount = 200) {
+  try {
+    return await db
+      .select({
+        id: surveyResponses.id,
+        respondentRole: surveyResponses.respondentRole,
+        dailyCloudHours: surveyResponses.dailyCloudHours,
+        aiToolsFrequency: surveyResponses.aiToolsFrequency,
+        connectedDevices: surveyResponses.connectedDevices,
+        primaryDigitalService: surveyResponses.primaryDigitalService,
+        energyAwareness: surveyResponses.energyAwareness,
+        prefersEfficiencyOverSpeed: surveyResponses.prefersEfficiencyOverSpeed,
+        notes: surveyResponses.notes,
+        createdAt: surveyResponses.createdAt,
+      })
+      .from(surveyResponses)
+      .orderBy(desc(surveyResponses.createdAt))
+      .limit(limitCount);
+  } catch (error) {
+    console.error('Database query failed in getAllSurveyResponses:', error);
+    throw new Error('Failed to load all survey responses.', { cause: error });
+  }
+}
+
+export async function deleteSurveyResponseById(id: number) {
+  try {
+    const deleted = await db
+      .delete(surveyResponses)
+      .where(eq(surveyResponses.id, id))
+      .returning();
+
+    return deleted[0] ?? null;
+  } catch (error) {
+    console.error('Database delete failed in deleteSurveyResponseById:', error);
+    throw new Error('Failed to delete survey response.', { cause: error });
+  }
+}

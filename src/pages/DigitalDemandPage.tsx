@@ -10,9 +10,14 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { CheckCircle2, LogIn, LogOut, Trash2 } from 'lucide-react';
+import { CheckCircle2, Users } from 'lucide-react';
 import { useApp } from '../contexts/AppContext.tsx';
-import { useAuth } from '../contexts/AuthContext.tsx';
+import {
+  fetchSurveySummary,
+  submitPublicSurvey,
+  SurveyPayload,
+  SurveySummary,
+} from '../lib/dataService.ts';
 import {
   DIGITAL_DEMAND_TIMELINE,
   IMAGES,
@@ -25,31 +30,6 @@ import { MotionSection } from '../components/MotionSection.tsx';
 import { ZoomableBox } from '../components/ZoomableBox.tsx';
 import { ChapterSequentialFooter, ChapterTopBar } from '../components/ChapterNavigation.tsx';
 
-interface SurveySummary {
-  totalResponses: number;
-  avgDailyCloudHours: number;
-  avgConnectedDevices: number;
-  avgEnergyAwareness: number;
-  efficiencyPreferencePct: number;
-  byService: Array<{ service: string; count: number }>;
-  byAiFrequency: Array<{ frequency: string; count: number }>;
-  firstResponseAt?: string | null;
-  lastResponseAt?: string | null;
-}
-
-interface UserSurveyRow {
-  id: number;
-  respondentRole: string;
-  dailyCloudHours: number;
-  aiToolsFrequency: string;
-  connectedDevices: number;
-  primaryDigitalService: string;
-  energyAwareness: number;
-  prefersEfficiencyOverSpeed: boolean;
-  notes: string | null;
-  createdAt: string;
-}
-
 const SERVICE_LABELS: Record<string, { ar: string; en: string }> = {
   ai_assistants: { ar: 'مساعدات الذكاء الاصطناعي', en: 'AI Assistants' },
   video_streaming: { ar: 'بث الفيديو والسحابة', en: 'Video Streaming' },
@@ -60,17 +40,16 @@ const SERVICE_LABELS: Record<string, { ar: string; en: string }> = {
 
 export const DigitalDemandPage: React.FC = () => {
   const { lang, siteConfig, resolveImage } = useApp();
-  const { user, loading: authLoading, authError, signInWithGoogle, logout, getIdToken } = useAuth();
 
   const [summary, setSummary] = useState<SurveySummary | null>(null);
   const [summaryError, setSummaryError] = useState<string | null>(null);
-  const [myResponses, setMyResponses] = useState<UserSurveyRow[]>([]);
 
-  const [respondentRole, setRespondentRole] = useState('student');
+  const [respondentRole, setRespondentRole] = useState<SurveyPayload['respondentRole']>('student');
   const [dailyCloudHours, setDailyCloudHours] = useState(5);
-  const [aiToolsFrequency, setAiToolsFrequency] = useState('daily');
+  const [aiToolsFrequency, setAiToolsFrequency] = useState<SurveyPayload['aiToolsFrequency']>('daily');
   const [connectedDevices, setConnectedDevices] = useState(3);
-  const [primaryDigitalService, setPrimaryDigitalService] = useState('ai_assistants');
+  const [primaryDigitalService, setPrimaryDigitalService] =
+    useState<SurveyPayload['primaryDigitalService']>('ai_assistants');
   const [energyAwareness, setEnergyAwareness] = useState(4);
   const [prefersEfficiencyOverSpeed, setPrefersEfficiencyOverSpeed] = useState(true);
   const [notes, setNotes] = useState('');
@@ -82,45 +61,20 @@ export const DigitalDemandPage: React.FC = () => {
   const loadSummary = useCallback(async () => {
     setSummaryError(null);
     try {
-      const res = await fetch('/api/survey/summary');
-      if (!res.ok) throw new Error('Failed to fetch summary');
-      const data = (await res.json()) as SurveySummary;
+      const data = await fetchSurveySummary();
       setSummary(data);
     } catch {
       setSummaryError(
         lang === 'ar'
-          ? 'تعذر تحميل ملخص الاستبيان من قاعدة البيانات حاليًا.'
+          ? 'تعذر تحميل إحصاءات الاستبيان الميداني حاليًا.'
           : 'Unable to load live survey statistics right now.'
       );
     }
   }, [lang]);
 
-  const loadMyResponses = useCallback(async () => {
-    if (!user) {
-      setMyResponses([]);
-      return;
-    }
-    try {
-      const token = await getIdToken();
-      if (!token) return;
-      const res = await fetch('/api/survey/mine', {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (!res.ok) return;
-      const data = (await res.json()) as { responses: UserSurveyRow[] };
-      setMyResponses(data.responses);
-    } catch {
-      // Keep UI responsive
-    }
-  }, [user, getIdToken]);
-
   useEffect(() => {
-    loadSummary();
+    void loadSummary();
   }, [loadSummary]);
-
-  useEffect(() => {
-    loadMyResponses();
-  }, [loadMyResponses]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -152,68 +106,30 @@ export const DigitalDemandPage: React.FC = () => {
       return;
     }
 
-    let currentUser = user;
-    if (!currentUser) {
-      currentUser = await signInWithGoogle();
-      if (!currentUser) return;
-    }
-
     setSubmitting(true);
     try {
-      const token = await currentUser.getIdToken();
-      const res = await fetch('/api/survey', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          respondentRole,
-          dailyCloudHours: Number(dailyCloudHours),
-          aiToolsFrequency,
-          connectedDevices: Number(connectedDevices),
-          primaryDigitalService,
-          energyAwareness: Number(energyAwareness),
-          prefersEfficiencyOverSpeed,
-          notes: notes.trim() || undefined,
-        }),
+      const updatedSummary = await submitPublicSurvey({
+        respondentRole,
+        dailyCloudHours: Number(dailyCloudHours),
+        aiToolsFrequency,
+        connectedDevices: Number(connectedDevices),
+        primaryDigitalService,
+        energyAwareness: Number(energyAwareness),
+        prefersEfficiencyOverSpeed,
+        notes: notes.trim() || undefined,
       });
 
-      const data = await res.json();
-      if (!res.ok) {
-        setFormError(data.error || 'Submission failed.');
-        return;
-      }
-
-      if (data.summary) setSummary(data.summary);
+      setSummary(updatedSummary);
       setSubmittedSuccess(true);
       setNotes('');
-      await loadMyResponses();
     } catch {
       setFormError(
         lang === 'ar'
-          ? 'حدث خطأ أثناء حفظ الإجابة. حاول مرة أخرى.'
-          : 'An error occurred while saving your response.'
+          ? 'حدث خطأ أثناء إرسال الاستجابة. حاول مرة أخرى.'
+          : 'An error occurred while submitting your response.'
       );
     } finally {
       setSubmitting(false);
-    }
-  };
-
-  const handleDelete = async (id: number) => {
-    try {
-      const token = await getIdToken();
-      if (!token) return;
-      const res = await fetch(`/api/survey/${id}`, {
-        method: 'DELETE',
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (!res.ok) return;
-      const data = await res.json();
-      if (data.summary) setSummary(data.summary);
-      setMyResponses((prev) => prev.filter((item) => item.id !== id));
-    } catch {
-      // Ignore transient error
     }
   };
 
@@ -265,8 +181,8 @@ export const DigitalDemandPage: React.FC = () => {
         </h1>
         <p className="max-w-3xl text-base leading-8 text-[#565F66] dark:text-[#B8BEC4]">
           {lang === 'ar'
-            ? 'تحليل كمي لتأثير انتشار الحوسبة السحابية، والذكاء الاصطناعي، والهواتف الذكية والخدمات الرقمية منذ 2010 حتى 2025، ودور مراكز البيانات والخوادم في استيعاب هذا الطلب، إلى جانب الاستطلاع الميداني الفعلي عبر قاعدة Cloud SQL.'
-            : 'Quantitative analysis of cloud computing, AI, and smartphone/digital service expansion (2010–2025), the role of data centers and servers in absorbing global demand, and our real Cloud SQL field survey.'}
+            ? 'تحليل كمي لتأثير انتشار الحوسبة السحابية، والذكاء الاصطناعي، والهواتف الذكية والخدمات الرقمية منذ 2010 حتى 2025، ودور مراكز البيانات والخوادم في استيعاب هذا الطلب، إلى جانب الاستطلاع الميداني التفاعلي لقياس أنماط الاستخدام الرقمي.'
+            : 'Quantitative analysis of cloud computing, AI, and smartphone/digital service expansion (2010–2025), the role of data centers and servers in absorbing global demand, and our interactive field survey on digital usage patterns.'}
         </p>
       </header>
 
@@ -505,7 +421,7 @@ export const DigitalDemandPage: React.FC = () => {
         </ZoomableBox>
       </MotionSection>
 
-      {/* Field Survey Form & Live PostgreSQL Results Table */}
+      {/* Field Survey Form & Live Survey Results Table */}
       <section className="grid gap-10 border-t border-[#D8D3C8] dark:border-[#2C333B] pt-12 lg:grid-cols-12">
         <div className="space-y-6 rounded border border-[#D8D3C8] dark:border-[#2C333B] bg-[#FAF9F6] dark:bg-[#1C2128] p-4 sm:p-6 lg:col-span-7">
           <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E5E0D6] dark:border-[#252B33] pb-4">
@@ -520,41 +436,18 @@ export const DigitalDemandPage: React.FC = () => {
               </h2>
             </div>
 
-            {!authLoading && (
-              <div className="w-full sm:w-auto">
-                {user ? (
-                  <div className="flex items-center justify-between sm:justify-start gap-3 text-xs">
-                    <span className="text-[#565F66] dark:text-[#A4AAB0] truncate max-w-[160px]">
-                      {user.displayName || user.email}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={logout}
-                      className="inline-flex min-h-[40px] items-center gap-1.5 rounded border border-[#D8D3C8] dark:border-[#2C333B] px-3 py-1.5 text-xs font-medium text-[#252B30] dark:text-[#EAE6DD] hover:border-[#40566B] cursor-pointer"
-                    >
-                      <LogOut className="h-3.5 w-3.5" />
-                      <span>{lang === 'ar' ? 'خروج' : 'Sign out'}</span>
-                    </button>
-                  </div>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => signInWithGoogle()}
-                    className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-2 rounded border border-[#40566B] bg-[#40566B] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#334658] cursor-pointer"
-                  >
-                    <LogIn className="h-3.5 w-3.5" />
-                    <span>{lang === 'ar' ? 'تسجيل الدخول بـ Google' : 'Sign in with Google'}</span>
-                  </button>
-                )}
+            <div className="inline-flex items-center gap-2.5 rounded border border-[#D8D3C8] dark:border-[#2C333B] bg-[#F5F3EE] dark:bg-[#14181D] px-3.5 py-2 text-xs">
+              <Users className="h-4 w-4 text-[#B8783A] dark:text-[#D49A5E] shrink-0" />
+              <div className="flex items-baseline gap-1.5">
+                <span className="text-[#565F66] dark:text-[#A4AAB0]">
+                  {lang === 'ar' ? 'عدد المشاركين في الاستطلاع:' : 'Participants:'}
+                </span>
+                <span className="font-mono text-sm font-bold tabular-nums text-[#252B30] dark:text-[#EAE6DD]">
+                  {summary?.totalResponses ?? 0}
+                </span>
               </div>
-            )}
-          </div>
-
-          {authError && (
-            <div className="rounded border border-rose-500/40 bg-rose-500/10 p-3 text-xs text-rose-700 dark:text-rose-300">
-              {authError}
             </div>
-          )}
+          </div>
 
           <form onSubmit={handleSubmit} className="space-y-5">
             <div className="grid gap-4 sm:grid-cols-2">
@@ -564,7 +457,7 @@ export const DigitalDemandPage: React.FC = () => {
                 </span>
                 <select
                   value={respondentRole}
-                  onChange={(e) => setRespondentRole(e.target.value)}
+                  onChange={(e) => setRespondentRole(e.target.value as SurveyPayload['respondentRole'])}
                   className="w-full rounded border border-[#D8D3C8] dark:border-[#2C333B] bg-[#F5F3EE] dark:bg-[#14181D] px-3 py-2 text-sm text-[#252B30] dark:text-[#EAE6DD]"
                 >
                   <option value="student">{lang === 'ar' ? 'طالب' : 'Student'}</option>
@@ -581,7 +474,9 @@ export const DigitalDemandPage: React.FC = () => {
                 </span>
                 <select
                   value={primaryDigitalService}
-                  onChange={(e) => setPrimaryDigitalService(e.target.value)}
+                  onChange={(e) =>
+                    setPrimaryDigitalService(e.target.value as SurveyPayload['primaryDigitalService'])
+                  }
                   className="w-full rounded border border-[#D8D3C8] dark:border-[#2C333B] bg-[#F5F3EE] dark:bg-[#14181D] px-3 py-2 text-sm text-[#252B30] dark:text-[#EAE6DD]"
                 >
                   {Object.entries(SERVICE_LABELS).map(([key, label]) => (
@@ -628,7 +523,7 @@ export const DigitalDemandPage: React.FC = () => {
                 </span>
                 <select
                   value={aiToolsFrequency}
-                  onChange={(e) => setAiToolsFrequency(e.target.value)}
+                  onChange={(e) => setAiToolsFrequency(e.target.value as SurveyPayload['aiToolsFrequency'])}
                   className="w-full rounded border border-[#D8D3C8] dark:border-[#2C333B] bg-[#F5F3EE] dark:bg-[#14181D] px-3 py-2 text-sm text-[#252B30] dark:text-[#EAE6DD]"
                 >
                   <option value="never">{lang === 'ar' ? 'نادرًا' : 'Rarely / Never'}</option>
@@ -691,8 +586,8 @@ export const DigitalDemandPage: React.FC = () => {
                 <CheckCircle2 className="h-4 w-4 text-[#78918A] shrink-0" />
                 <span>
                   {lang === 'ar'
-                    ? 'تم حفظ مشاركتك في قاعدة بيانات Cloud SQL وتحديث نتائج الجدول.'
-                    : 'Your survey response was saved to Cloud SQL and live aggregates updated.'}
+                    ? 'شكرًا لمشاركتك! تم تسجيل إجابتك في نتائج الاستطلاع وتحديث الإحصاءات الحية فورًا.'
+                    : 'Thank you for participating! Your response has been recorded and live statistics updated.'}
                 </span>
               </div>
             )}
@@ -704,15 +599,11 @@ export const DigitalDemandPage: React.FC = () => {
             >
               {submitting
                 ? lang === 'ar'
-                  ? 'جاري الحفظ...'
-                  : 'Saving...'
-                : user
-                ? lang === 'ar'
-                  ? 'إرسال وحفظ الاستجابة'
-                  : 'Submit Survey Response'
+                  ? 'جاري الإرسال...'
+                  : 'Submitting...'
                 : lang === 'ar'
-                ? 'تسجيل الدخول بـ Google وإرسال الاستجابة'
-                : 'Sign in with Google & Submit'}
+                ? 'إرسال الاستبيان'
+                : 'Submit Survey'}
             </button>
           </form>
         </div>
@@ -721,10 +612,10 @@ export const DigitalDemandPage: React.FC = () => {
         <div className="space-y-5 lg:col-span-5">
           <div className="space-y-1">
             <p className="font-mono text-xs text-[#40566B] dark:text-[#C18B61]">
-              {lang === 'ar' ? 'الجدول 3.2 · نتائج حية (PostgreSQL)' : 'Table 3.2 · Live Survey Results'}
+              {lang === 'ar' ? 'الجدول 3.2 · النتائج الميدانية الحية' : 'Table 3.2 · Live Field Survey Results'}
             </p>
             <h3 className="text-lg font-bold text-[#252B30] dark:text-[#EAE6DD]">
-              {lang === 'ar' ? 'ملخص استجابات المشاركين المسجلة' : 'Recorded Field Survey Summary'}
+              {lang === 'ar' ? 'ملخص استجابات المشاركين' : 'Field Survey Summary'}
             </h3>
           </div>
 
@@ -737,7 +628,7 @@ export const DigitalDemandPage: React.FC = () => {
                   <tbody className="divide-y divide-[#E5E0D6] dark:divide-[#252B33]">
                     <tr>
                       <td className="px-4 py-3 text-[#565F66] dark:text-[#A4AAB0]">
-                        {lang === 'ar' ? 'إجمالي الاستجابات الفعلية' : 'Total Recorded Responses'}
+                        {lang === 'ar' ? 'عدد المشاركين في الاستطلاع' : 'Total Survey Participants'}
                       </td>
                       <td className="px-4 py-3 font-mono font-bold tabular-nums text-[#40566B] dark:text-[#C18B61]">
                         {summary.totalResponses}
@@ -808,41 +699,8 @@ export const DigitalDemandPage: React.FC = () => {
           ) : (
             <div className="rounded border border-dashed border-[#B8B2A6] dark:border-[#3D4650] bg-[#FAF9F6] dark:bg-[#1C2128] p-6 text-xs leading-6 text-[#565F66] dark:text-[#A4AAB0]">
               {lang === 'ar'
-                ? 'لا توجد استجابات ميدانية مسجلة بعد. عند إرسال أول استمارة ستظهر النتائج التجميعية الفعلية في هذا الجدول مباشرة.'
-                : 'No field survey responses recorded yet. Submit the form to populate live PostgreSQL survey results.'}
-            </div>
-          )}
-
-          {myResponses.length > 0 && (
-            <div className="space-y-2 border-t border-[#D8D3C8] dark:border-[#2C333B] pt-4">
-              <h4 className="text-xs font-semibold text-[#252B30] dark:text-[#EAE6DD]">
-                {lang === 'ar' ? 'استجاباتك المحفوظة' : 'Your Saved Submissions'}
-              </h4>
-              <ul className="space-y-2">
-                {myResponses.map((item) => (
-                  <li
-                    key={item.id}
-                    className="flex items-center justify-between gap-3 rounded border border-[#D8D3C8] dark:border-[#2C333B] bg-[#FAF9F6] dark:bg-[#1C2128] px-3 py-2 text-xs"
-                  >
-                    <div>
-                      <div className="font-medium text-[#252B30] dark:text-[#EAE6DD]">
-                        {SERVICE_LABELS[item.primaryDigitalService]?.[lang] ?? item.primaryDigitalService}
-                      </div>
-                      <div className="font-mono text-[11px] text-[#565F66] tabular-nums">
-                        {item.dailyCloudHours}h/day · {item.connectedDevices} devices · {item.energyAwareness}/5
-                      </div>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => handleDelete(item.id)}
-                      aria-label={lang === 'ar' ? 'حذف الاستجابة' : 'Delete response'}
-                      className="rounded p-1.5 text-[#565F66] hover:text-rose-600 transition-colors cursor-pointer"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
-                  </li>
-                ))}
-              </ul>
+                ? 'لا توجد مشاركات في الاستطلاع بعد. أرسل إجابتك عبر الاستمارة لتظهر النتائج التجميعية الحية في هذا الجدول مباشرة.'
+                : 'No field survey responses yet. Submit the form to populate live survey results here.'}
             </div>
           )}
 
@@ -851,8 +709,8 @@ export const DigitalDemandPage: React.FC = () => {
               {
                 label:
                   lang === 'ar'
-                    ? 'بيانات حية: استبيان فريق البحث العلمي (Cloud SQL PostgreSQL)'
-                    : 'Primary Field Data: Computing Research Team Survey (Cloud SQL)',
+                    ? 'بيانات ميدانية: استبيان فريق البحث العلمي'
+                    : 'Primary Field Data: Computing Research Team Survey',
               },
               { label: 'IEA Energy and AI (2025)', url: 'https://www.iea.org/reports/energy-and-ai' },
               { label: 'ITU Facts & Figures (2024)', url: 'https://www.itu.int/en/ITU-D/Statistics/Pages/facts/default.aspx' },

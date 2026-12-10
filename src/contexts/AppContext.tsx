@@ -1,4 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { fetchPublishedCmsConfig, savePublishedCmsToFirestore } from '../lib/dataService.ts';
 
 export type Language = 'ar' | 'en';
 export type Theme = 'dark' | 'light';
@@ -25,6 +26,7 @@ export interface TeamMemberConfig {
   roleTitle: BilingualString;
   workSummary: BilingualString;
   sealVariant: 1 | 2 | 3 | 4 | 5;
+  imageUrl?: string;
 }
 
 export interface ChapterOverride {
@@ -99,6 +101,7 @@ export const OFFICIAL_STUDENT_MEMBERS: TeamMemberConfig[] = [
       en: 'Documented all five hardware evolution eras, comparing physical size, performance, and energy per computation.',
     },
     sealVariant: 1,
+    imageUrl: './assets/aistudio/1565d3229a8e845c55ec084f3a4f70cb_8d09d824.jpg',
   },
   {
     id: 'member-02',
@@ -116,6 +119,7 @@ export const OFFICIAL_STUDENT_MEMBERS: TeamMemberConfig[] = [
       en: 'Analyzed subthreshold leakage, thermal dissipation, end of Dennard scaling, Dark Silicon, and theoretical vs. actual transistor curves.',
     },
     sealVariant: 2,
+    imageUrl: './assets/aistudio/21d56c5e592c78333fb39a0ae31c3873_d462ff04.jpg',
   },
   {
     id: 'member-03',
@@ -129,10 +133,11 @@ export const OFFICIAL_STUDENT_MEMBERS: TeamMemberConfig[] = [
       en: 'Chapter 03: Digital Services Growth, Data Centers & Survey',
     },
     workSummary: {
-      ar: 'دراسة توسع الحوسبة السحابية والذكاء الاصطناعي والهواتف الذكية (2010–2025) ودور مراكز البيانات ومعامل PUE مع إعداد الاستبيان الميداني المرتبط بـ Cloud SQL.',
-      en: 'Studied cloud, AI, and smartphone expansion (2010–2025), data center PUE metrics, and the live Cloud SQL field survey.',
+      ar: 'دراسة توسع الحوسبة السحابية والذكاء الاصطناعي والهواتف الذكية (2010–2025) ودور مراكز البيانات ومعامل PUE مع إعداد الاستبيان الميداني التفاعلي.',
+      en: 'Studied cloud, AI, and smartphone expansion (2010–2025), data center PUE metrics, and the live field survey.',
     },
     sealVariant: 3,
+    imageUrl: './assets/aistudio/9edd0fd0e08d5cfa20c31d0a0557d507_ec40ebf6.jpg',
   },
   {
     id: 'member-04',
@@ -150,6 +155,7 @@ export const OFFICIAL_STUDENT_MEMBERS: TeamMemberConfig[] = [
       en: 'Conducted the quantitative and architectural SPECpower_ssj2008 comparison between Dell PowerEdge R610 (2010) and R7615.',
     },
     sealVariant: 4,
+    imageUrl: './assets/aistudio/979c221ba74ee4bae173eb8f0b431845_204d3866.jpg',
   },
   {
     id: 'member-05',
@@ -167,6 +173,7 @@ export const OFFICIAL_STUDENT_MEMBERS: TeamMemberConfig[] = [
       en: 'Evaluated CPU vs. GPU vs. TPU energy efficiency, six deployment limitations, and the final executive research synthesis.',
     },
     sealVariant: 5,
+    imageUrl: './assets/aistudio/fae448f3f3e2b3f0e4483cd19a0ac8e4_9da582ce.jpg',
   },
 ];
 
@@ -245,12 +252,12 @@ export const DEFAULT_SITE_CONFIG: SiteCmsConfig = {
         en: 'Digital Services Growth, Data Centers & Field Survey',
       },
       subtitle: {
-        ar: 'المحور الثالث · الطلب الرقمي (2010–2025) واستبيان Cloud SQL',
+        ar: 'المحور الثالث · الطلب الرقمي (2010–2025) والاستطلاع الميداني',
         en: 'Chapter 3 · Cloud/AI/Mobile Growth (2010–2025) & Live Survey',
       },
       deliverables: {
-        ar: 'تأثير الحوسبة السحابية والذكاء الاصطناعي والهواتف الذكية، دور مراكز البيانات والخوادم، واستطلاع إلكتروني فعلي محفوظ بقاعدة بيانات Cloud SQL.',
-        en: 'Examines cloud, AI, and mobile service expansion (2010–2025), data center infrastructure, and a real Cloud SQL field survey.',
+        ar: 'تأثير الحوسبة السحابية والذكاء الاصطناعي والهواتف الذكية، دور مراكز البيانات والخوادم، واستطلاع ميداني تفاعلي لقياس أنماط الاستخدام.',
+        en: 'Examines cloud, AI, and mobile service expansion (2010–2025), data center infrastructure, and a live field survey.',
       },
       visible: true,
     },
@@ -329,15 +336,21 @@ function mergeConfig(raw: Partial<SiteCmsConfig> | null): SiteCmsConfig {
     (['evolution', 'energy', 'demand', 'servers', 'accelerators'] as ChapterId[]).forEach((cid) => {
       const incoming = raw.chapters?.[cid];
       if (incoming) {
-        chapters[cid] = {
-          title: { ...DEFAULT_SITE_CONFIG.chapters[cid].title, ...(incoming.title || {}) },
-          subtitle: { ...DEFAULT_SITE_CONFIG.chapters[cid].subtitle, ...(incoming.subtitle || {}) },
-          deliverables: {
-            ...DEFAULT_SITE_CONFIG.chapters[cid].deliverables,
-            ...(incoming.deliverables || {}),
-          },
-          visible: typeof incoming.visible === 'boolean' ? incoming.visible : true,
-        };
+        const hasLegacyDbLabel =
+          cid === 'demand' &&
+          ((incoming.subtitle?.ar && /Cloud SQL|PostgreSQL|محفوظ/i.test(incoming.subtitle.ar)) ||
+            (incoming.deliverables?.ar && /Cloud SQL|PostgreSQL|محفوظ/i.test(incoming.deliverables.ar)));
+        chapters[cid] = hasLegacyDbLabel
+          ? DEFAULT_SITE_CONFIG.chapters[cid]
+          : {
+              title: { ...DEFAULT_SITE_CONFIG.chapters[cid].title, ...(incoming.title || {}) },
+              subtitle: { ...DEFAULT_SITE_CONFIG.chapters[cid].subtitle, ...(incoming.subtitle || {}) },
+              deliverables: {
+                ...DEFAULT_SITE_CONFIG.chapters[cid].deliverables,
+                ...(incoming.deliverables || {}),
+              },
+              visible: typeof incoming.visible === 'boolean' ? incoming.visible : true,
+            };
       }
     });
   }
@@ -401,7 +414,13 @@ export function isValidClientImageSrc(url: string): boolean {
   const normalized = normalizeImageUrl(url);
   const trimmed = normalized.trim();
   if (!trimmed) return false;
-  if (trimmed.startsWith('/src/assets/')) return true;
+  if (
+    trimmed.startsWith('/src/assets/') ||
+    trimmed.startsWith('./assets/') ||
+    trimmed.startsWith('./images/')
+  ) {
+    return true;
+  }
   if (/^https:\/\/[^\s<>"']+$/i.test(trimmed)) return true;
   if (/^data:image\/(png|jpeg|jpg|webp);base64,[A-Za-z0-9+/=]+$/i.test(trimmed)) return true;
   return false;
@@ -424,7 +443,8 @@ interface AppContextValue {
   resetSiteConfig: () => void;
   publishSiteConfigToDb: (
     token: string,
-    configOverride?: SiteCmsConfig
+    configOverride?: SiteCmsConfig,
+    uid?: string
   ) => Promise<{ ok: boolean; error?: string }>;
   resolveImage: (imageKey: string, fallbackUrl: string) => string;
 }
@@ -472,11 +492,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   useEffect(() => {
     let active = true;
-    fetch('/api/cms')
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (active && data?.config && typeof data.config === 'object') {
-          const incoming = data.config as Partial<SiteCmsConfig>;
+    fetchPublishedCmsConfig()
+      .then((incomingRaw) => {
+        if (active && incomingRaw && typeof incomingRaw === 'object') {
+          const incoming = incomingRaw as Partial<SiteCmsConfig>;
           if (incoming.schemaVersion === 4) {
             const merged = mergeConfig(incoming);
             setSiteConfig(merged);
@@ -551,9 +570,24 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, []);
 
   const publishSiteConfigToDb = useCallback(
-    async (token: string, configOverride?: SiteCmsConfig): Promise<{ ok: boolean; error?: string }> => {
+    async (
+      token: string,
+      configOverride?: SiteCmsConfig,
+      uid?: string
+    ): Promise<{ ok: boolean; error?: string }> => {
+      const payload = { ...(configOverride || siteConfig), schemaVersion: 4 };
+      let firestoreOk = false;
+
+      if (uid) {
+        try {
+          await savePublishedCmsToFirestore(payload as unknown as Record<string, unknown>, uid);
+          firestoreOk = true;
+        } catch {
+          // Will report below if backend also fails
+        }
+      }
+
       try {
-        const payload = { ...(configOverride || siteConfig), schemaVersion: 4 };
         const res = await fetch('/api/cms', {
           method: 'PUT',
           headers: {
@@ -562,13 +596,23 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           },
           body: JSON.stringify({ config: payload }),
         });
-        const data = await res.json();
-        if (!res.ok) {
-          return { ok: false, error: data.error || 'Failed to publish to Cloud SQL.' };
+        const ct = res.headers.get('content-type') || '';
+        if (ct.includes('application/json')) {
+          const data = (await res.json()) as { error?: string };
+          if (!res.ok) {
+            if (res.status === 401 || res.status === 403) {
+              return { ok: false, error: data.error || 'Unauthorized admin account.' };
+            }
+            if (firestoreOk) return { ok: true };
+            return { ok: false, error: data.error || 'Failed to publish site changes.' };
+          }
+          return { ok: true };
         }
-        return { ok: true };
+        if (firestoreOk) return { ok: true };
+        return { ok: false, error: 'Failed to publish site changes.' };
       } catch {
-        return { ok: false, error: 'Network error while saving to Cloud SQL.' };
+        if (firestoreOk) return { ok: true };
+        return { ok: false, error: 'Network error while publishing changes.' };
       }
     },
     [siteConfig]

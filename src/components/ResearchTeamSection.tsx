@@ -73,7 +73,13 @@ const MemberProfileCard: React.FC<{ member: TeamMemberConfig }> = ({ member }) =
     <article className="flex h-full flex-col justify-between rounded border border-[#D8D3C8] dark:border-[#2C333B] bg-[#FAF9F6] dark:bg-[#1C2128] p-4 sm:p-6">
       <div className="space-y-4">
         <div className="flex items-center gap-4 border-b border-[#E5E0D6] dark:border-[#2C333B] pb-4">
-          <ResearcherSeal variant={member.sealVariant} numberLabel={member.numberLabel} />
+          {member.imageUrl ? (
+            <div className="relative h-14 w-14 shrink-0 rounded-full overflow-hidden border-2 border-[#C18B61] bg-[#0B1016] shadow-sm">
+              <img src={member.imageUrl} alt={member.nameAr} className="h-full w-full object-cover" />
+            </div>
+          ) : (
+            <ResearcherSeal variant={member.sealVariant} numberLabel={member.numberLabel} />
+          )}
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2 text-xs text-[#565F66] dark:text-[#A4AAB0]">
               <span className="font-mono font-semibold text-[#40566B] dark:text-[#C18B61] tabular-nums">

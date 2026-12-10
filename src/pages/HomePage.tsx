@@ -99,8 +99,8 @@ export const HomePage: React.FC = () => {
       group: 'systems',
       keyMetric: { ar: '415 TWh (2024) · 5.5 مليار مستخدم', en: '415 TWh (2024) · 5.5B Internet Users' },
       takeaways: {
-        ar: ['السحابة والهواتف والذكاء الاصطناعي', 'معامل PUE في مراكز البيانات (1.56)', 'استطلاع ميداني فعلي بقاعدة Cloud SQL'],
-        en: ['Cloud, mobile & AI demand surge', 'Data center PUE overhead (~1.56)', 'Live field survey in Cloud SQL'],
+        ar: ['السحابة والهواتف والذكاء الاصطناعي', 'معامل PUE في مراكز البيانات (1.56)', 'استطلاع ميداني تفاعلي لقياس الاستخدام الرقمي'],
+        en: ['Cloud, mobile & AI demand surge', 'Data center PUE overhead (~1.56)', 'Live interactive digital usage field survey'],
       },
     },
     servers: {
@@ -268,7 +268,7 @@ export const HomePage: React.FC = () => {
                 <p className="text-xs leading-6 text-[#565F66] dark:text-[#B8BEC4]">
                   {lang === 'ar'
                     ? 'منهج وصفي تحليلي ومقارن يجمع بين تتبع التطور التاريخي، تحليل المنحنيات الفيزيائية، مقارنة قياسات SPECpower_ssj2008 وتقارير IEA/LBNL، واستطلاع ميداني موثق.'
-                    : 'Descriptive, analytical, and comparative methodology combining historical silicon timelines, SPECpower_ssj2008 data, IEA/LBNL statistics, and a live SQL field survey.'}
+                    : 'Descriptive, analytical, and comparative methodology combining historical silicon timelines, SPECpower_ssj2008 data, IEA/LBNL statistics, and a live field survey.'}
                 </p>
               </div>
             </div>

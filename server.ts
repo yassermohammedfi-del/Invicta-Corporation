@@ -7,7 +7,9 @@ import { requireAuth, AuthRequest } from './src/middleware/auth.ts';
 import { getOrCreateUser } from './src/db/users.ts';
 import {
   createSurveyResponse,
+  deleteSurveyResponseById,
   deleteUserSurveyResponse,
+  getAllSurveyResponses,
   getSurveyAggregateSummary,
   getUserSurveyResponses,
   SurveyInput,
@@ -119,7 +121,7 @@ function isSafeImageSrc(val: unknown): boolean {
   if (typeof val !== 'string') return false;
   const trimmed = val.trim();
   if (!trimmed) return true;
-  if (trimmed.startsWith('/src/assets/')) return true;
+  if (trimmed.startsWith('/src/assets/') || trimmed.startsWith('./images/') || trimmed.startsWith('./assets/')) return true;
   if (/^https:\/\/[^\s<>"']+$/i.test(trimmed)) return true;
   if (/^data:image\/(png|jpeg|jpg|webp);base64,[A-Za-z0-9+/=]+$/i.test(trimmed)) return true;
   return false;
@@ -369,23 +371,61 @@ async function startServer() {
     }
   });
 
-  app.post('/api/survey', requireAuth, async (req: AuthRequest, res) => {
+  app.post('/api/survey', async (req, res) => {
     const parsed = validateSurveyInput(req.body);
     if (parsed.valid === false) {
       return res.status(400).json({ error: parsed.error });
     }
 
     try {
-      const uid = req.user!.uid;
-      const email = req.user!.email || '';
-      const name = typeof req.user!.name === 'string' ? req.user!.name : null;
-      const user = await getOrCreateUser(uid, email, name);
+      const user = await getOrCreateUser(
+        'public-survey-participant',
+        'public-survey@computing-beyond.local',
+        'Public Survey Participant'
+      );
       const created = await createSurveyResponse(user.id, parsed.data);
       const summary = await getSurveyAggregateSummary();
       res.status(201).json({ response: created, summary });
     } catch (error) {
       console.error('Failed to submit survey:', error);
       res.status(500).json({ error: 'Failed to save your survey response.' });
+    }
+  });
+
+  app.get('/api/admin/surveys', requireAuth, async (req: AuthRequest, res) => {
+    if (!req.user?.email || req.user.email_verified === false || !isAllowedAdminEmail(req.user.email)) {
+      return res.status(403).json({ error: 'Forbidden: Admin access required.' });
+    }
+    try {
+      const [summary, responses] = await Promise.all([
+        getSurveyAggregateSummary(),
+        getAllSurveyResponses(250),
+      ]);
+      res.json({ summary, responses });
+    } catch (error) {
+      console.error('Failed to fetch admin survey list:', error);
+      res.status(500).json({ error: 'Failed to load survey responses.' });
+    }
+  });
+
+  app.delete('/api/admin/surveys/:id', requireAuth, async (req: AuthRequest, res) => {
+    if (!req.user?.email || req.user.email_verified === false || !isAllowedAdminEmail(req.user.email)) {
+      return res.status(403).json({ error: 'Forbidden: Admin access required.' });
+    }
+    const rawId = Number(req.params.id);
+    if (!Number.isInteger(rawId) || rawId <= 0) {
+      return res.status(400).json({ error: 'Invalid response ID.' });
+    }
+    try {
+      const deleted = await deleteSurveyResponseById(rawId);
+      if (!deleted) {
+        return res.status(404).json({ error: 'Response not found.' });
+      }
+      const summary = await getSurveyAggregateSummary();
+      res.json({ deletedId: deleted.id, summary });
+    } catch (error) {
+      console.error('Failed to delete survey response as admin:', error);
+      res.status(500).json({ error: 'Failed to delete response.' });
     }
   });
 

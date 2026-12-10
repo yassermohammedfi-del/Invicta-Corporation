@@ -1,7 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   ArrowDown,
   ArrowUp,
+  BarChart3,
   Check,
   CloudUpload,
   Database,
@@ -13,6 +14,7 @@ import {
   LogIn,
   LogOut,
   Plus,
+  RefreshCw,
   RotateCcw,
   Save,
   ShieldCheck,
@@ -29,8 +31,37 @@ import {
 } from '../contexts/AppContext.tsx';
 import { useAuth } from '../contexts/AuthContext.tsx';
 import { IMAGES } from '../data/researchData.ts';
+import {
+  AdminSurveyRecord,
+  deleteAdminSurveyRecord,
+  fetchAdminSurveyRecords,
+  SurveySummary,
+} from '../lib/dataService.ts';
 
-type StudioTab = 'sections' | 'media' | 'school' | 'team' | 'sync';
+type StudioTab = 'sections' | 'surveys' | 'media' | 'school' | 'team' | 'sync';
+
+const ROLE_LABELS: Record<string, { ar: string; en: string }> = {
+  student: { ar: 'طالب', en: 'Student' },
+  researcher: { ar: 'باحث أكاديمي', en: 'Academic Researcher' },
+  engineer: { ar: 'مهندس تقني', en: 'Engineer' },
+  faculty: { ar: 'عضو هيئة تدريس / معلم', en: 'Educator / Faculty' },
+  other: { ar: 'مشارك آخر', en: 'Other' },
+};
+
+const SURVEY_SERVICE_LABELS: Record<string, { ar: string; en: string }> = {
+  ai_assistants: { ar: 'مساعدات الذكاء الاصطناعي', en: 'AI Assistants' },
+  video_streaming: { ar: 'بث الفيديو والسحابة', en: 'Video Streaming' },
+  cloud_storage: { ar: 'التخزين السحابي', en: 'Cloud Storage' },
+  academic_compute: { ar: 'الحوسبة البحثية والبرمجة', en: 'Academic Compute' },
+  social_mobile: { ar: 'تطبيقات الهواتف والتواصل', en: 'Mobile & Social' },
+};
+
+const AI_FREQ_LABELS: Record<string, { ar: string; en: string }> = {
+  never: { ar: 'نادرًا', en: 'Rarely / Never' },
+  weekly: { ar: 'أسبوعيًا', en: 'Weekly' },
+  daily: { ar: 'يوميًا', en: 'Daily' },
+  heavy: { ar: 'مكثف يوميًا', en: 'Heavy Daily' },
+};
 
 interface ImageSlotMeta {
   key: keyof typeof IMAGES;
@@ -105,6 +136,10 @@ export const AdminPage: React.FC = () => {
   const [isAdminVerified, setIsAdminVerified] = useState<boolean | null>(null);
   const [importText, setImportText] = useState('');
   const [surveyTotal, setSurveyTotal] = useState<number | null>(null);
+  const [surveySummary, setSurveySummary] = useState<SurveySummary | null>(null);
+  const [surveyRecords, setSurveyRecords] = useState<AdminSurveyRecord[]>([]);
+  const [surveysLoading, setSurveysLoading] = useState(false);
+  const [deletingSurveyId, setDeletingSurveyId] = useState<string | number | null>(null);
 
   // New Custom Section Draft State
   const [newSecTitleAr, setNewSecTitleAr] = useState('');
@@ -124,14 +159,24 @@ export const AdminPage: React.FC = () => {
     window.setTimeout(() => setNotice(null), 3500);
   };
 
+  const loadSurveyData = useCallback(async () => {
+    setSurveysLoading(true);
+    try {
+      const token = user ? await user.getIdToken() : null;
+      const data = await fetchAdminSurveyRecords(token);
+      setSurveySummary(data.summary);
+      setSurveyRecords(data.responses);
+      setSurveyTotal(data.summary.totalResponses);
+    } catch {
+      // Keep previous count if offline
+    } finally {
+      setSurveysLoading(false);
+    }
+  }, [user]);
+
   useEffect(() => {
-    fetch('/api/survey/summary')
-      .then((r) => (r.ok ? r.json() : null))
-      .then((surveyData) => {
-        setSurveyTotal(typeof surveyData?.totalResponses === 'number' ? surveyData.totalResponses : null);
-      })
-      .catch(() => {});
-  }, []);
+    void loadSurveyData();
+  }, [loadSurveyData]);
 
   useEffect(() => {
     if (!user) {
@@ -144,12 +189,25 @@ export const AdminPage: React.FC = () => {
       .then((token) =>
         fetch('/api/cms/role', { headers: { Authorization: `Bearer ${token}` } })
       )
-      .then((r) => (r.ok ? r.json() : null))
+      .then(async (r) => {
+        const ct = r.headers.get('content-type') || '';
+        if (r.ok && ct.includes('application/json')) {
+          return (await r.json()) as { isAdmin?: boolean };
+        }
+        return null;
+      })
       .then((data) => {
-        if (active) setIsAdminVerified(Boolean(data?.isAdmin));
+        if (!active) return;
+        if (data && typeof data.isAdmin === 'boolean') {
+          setIsAdminVerified(data.isAdmin);
+        } else {
+          setIsAdminVerified(user.email?.toLowerCase() === 'yassermohammedfi@gmail.com');
+        }
       })
       .catch(() => {
-        if (active) setIsAdminVerified(false);
+        if (active) {
+          setIsAdminVerified(user.email?.toLowerCase() === 'yassermohammedfi@gmail.com');
+        }
       });
     return () => {
       active = false;
@@ -165,18 +223,37 @@ export const AdminPage: React.FC = () => {
     setPublishing(true);
     try {
       const token = await activeUser.getIdToken();
-      const res = await publishSiteConfigToDb(token, siteConfig);
+      const res = await publishSiteConfigToDb(token, siteConfig, activeUser.uid);
       if (res.ok) {
         flash(
           lang === 'ar'
-            ? 'تم نشر كافة التعديلات وحفظها في Cloud SQL بنجاح.'
-            : 'All changes published to Cloud SQL.'
+            ? 'تم نشر كافة التعديلات وحفظها للجميع بنجاح.'
+            : 'All changes published and saved for all visitors.'
         );
       } else {
         flash(res.error || 'Publish failed', 'err');
       }
     } finally {
       setPublishing(false);
+    }
+  };
+
+  const handleDeleteSurvey = async (record: AdminSurveyRecord) => {
+    setDeletingSurveyId(record.id);
+    try {
+      const token = user ? await user.getIdToken() : null;
+      await deleteAdminSurveyRecord(record, token);
+      await loadSurveyData();
+      flash(lang === 'ar' ? 'تم حذف الاستجابة من السجل.' : 'Survey response deleted.');
+    } catch {
+      flash(
+        lang === 'ar'
+          ? 'تعذر حذف الاستجابة؛ تأكد من تسجيل الدخول بحساب المشرف.'
+          : 'Failed to delete survey response; verify admin login.',
+        'err'
+      );
+    } finally {
+      setDeletingSurveyId(null);
     }
   };
 
@@ -337,12 +414,14 @@ export const AdminPage: React.FC = () => {
     ar: string;
     en: string;
     icon: React.FC<{ className?: string }>;
+    badge?: number | null;
   }> = [
     { id: 'sections', ar: 'إدارة الأقسام (حذف/إضافة)', en: 'Sections Manager', icon: Layers },
+    { id: 'surveys', ar: 'نتائج الاستطلاع', en: 'Survey Results', icon: BarChart3, badge: surveyTotal },
     { id: 'media', ar: 'الصور والوسائط', en: 'Media & Images', icon: ImageIcon },
     { id: 'school', ar: 'نصوص المشروع والغلاف', en: 'Project & Cover Copy', icon: Sliders },
     { id: 'team', ar: 'فريق البحث والمحاور', en: 'Team & Chapters', icon: Users },
-    { id: 'sync', ar: 'النشر Cloud SQL والنسخ', en: 'Cloud SQL & Backup', icon: Database },
+    { id: 'sync', ar: 'النشر السحابي والنسخ', en: 'Cloud Sync & Backup', icon: Database },
   ];
 
   return (
@@ -398,8 +477,8 @@ export const AdminPage: React.FC = () => {
                     ? 'جاري النشر...'
                     : 'Publishing...'
                   : lang === 'ar'
-                    ? 'نشر إلى Cloud SQL'
-                    : 'Publish to Cloud SQL'}
+                    ? 'نشر التعديلات للجميع'
+                    : 'Publish Changes'}
               </span>
             </button>
           </div>
@@ -414,22 +493,22 @@ export const AdminPage: React.FC = () => {
               {user
                 ? `${lang === 'ar' ? 'مسجل الدخول:' : 'Signed in:'} ${user.email || user.displayName}`
                 : lang === 'ar'
-                  ? 'وضع التحرير المحلي — سجّل الدخول بحساب Google المعتمد للنشر إلى Cloud SQL'
-                  : 'Local Edit Mode — Sign in with authorized Google admin to publish to Cloud SQL'}
+                  ? 'وضع التحرير المحلي — سجّل الدخول بحساب Google المعتمد للنشر الدائم'
+                  : 'Local Edit Mode — Sign in with authorized Google admin to publish'}
             </div>
             <div className="text-[#8B98A8]">
               {user && isAdminVerified === true && (
                 <span className="text-[#4EC994]">
                   {lang === 'ar'
-                    ? '✓ حساب مشرف معتمد — يمكنك مزامنة التغييرات لجميع المستخدمين.'
-                    : '✓ Verified Admin — Authorized to publish to Cloud SQL.'}
+                    ? '✓ حساب مشرف معتمد — يمكنك نشر التغييرات ومراجعة إجابات الاستطلاع.'
+                    : '✓ Verified Admin — Authorized to publish changes and manage surveys.'}
                 </span>
               )}
               {user && isAdminVerified === false && (
                 <span className="text-[#E2B978]">
                   {lang === 'ar'
-                    ? '⚠ هذا البريد للمعاينة المحلية فقط (غير مدرج في ADMIN_EMAILS للنشر العام).'
-                    : '⚠ Local preview only (email not in ADMIN_EMAILS).'}
+                    ? '⚠ هذا البريد للمعاينة المحلية فقط (غير مدرج ضمن المشرفين للنشر العام).'
+                    : '⚠ Local preview only (email not authorized for public publishing).'}
                 </span>
               )}
               {!user && (
@@ -442,7 +521,21 @@ export const AdminPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setActiveTab('surveys')}
+              className="inline-flex min-h-[38px] items-center gap-2 rounded border border-[#2B3748] bg-[#0E141C] px-3 py-1.5 text-xs hover:border-[#4EC994] cursor-pointer"
+            >
+              <BarChart3 className="h-3.5 w-3.5 text-[#E2B978]" />
+              <span className="text-[#9FB0C3]">
+                {lang === 'ar' ? 'عداد الاستطلاع:' : 'Survey Count:'}
+              </span>
+              <span className="font-mono font-bold text-[#7EE2B8] tabular-nums">
+                {surveyTotal ?? 0}
+              </span>
+            </button>
+
             {user ? (
               <button
                 type="button"
@@ -491,14 +584,25 @@ export const AdminPage: React.FC = () => {
                     key={tab.id}
                     type="button"
                     onClick={() => setActiveTab(tab.id)}
-                    className={`flex min-h-[44px] items-center gap-2.5 rounded px-3 py-2.5 text-start text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                    className={`flex min-h-[44px] items-center justify-between gap-2.5 rounded px-3 py-2.5 text-start text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
                       active
                         ? 'bg-[#23865F] text-white'
                         : 'text-[#9FB0C3] hover:bg-[#1B2531] hover:text-white'
                     }`}
                   >
-                    <Icon className="h-4 w-4 shrink-0" />
-                    <span>{tab[lang]}</span>
+                    <span className="inline-flex items-center gap-2.5">
+                      <Icon className="h-4 w-4 shrink-0" />
+                      <span>{tab[lang]}</span>
+                    </span>
+                    {typeof tab.badge === 'number' && (
+                      <span
+                        className={`rounded px-1.5 py-0.5 font-mono text-[10px] tabular-nums ${
+                          active ? 'bg-white/20 text-white' : 'bg-[#0E141C] text-[#7EE2B8]'
+                        }`}
+                      >
+                        {tab.badge}
+                      </span>
+                    )}
                   </button>
                 );
               })}
@@ -870,7 +974,199 @@ export const AdminPage: React.FC = () => {
               </div>
             )}
 
-            {/* TAB 2: MEDIA & IMAGES MANAGER */}
+            {/* TAB 2: FIELD SURVEY COUNTER & RESPONSES */}
+            {activeTab === 'surveys' && (
+              <div className="space-y-6">
+                <section className="rounded border border-[#212A36] bg-[#131B24] p-5 space-y-5">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <h2 className="text-base font-bold text-white">
+                        {lang === 'ar'
+                          ? 'سجل المشاركين ونتائج الاستطلاع الميداني'
+                          : 'Field Survey Participants & Responses'}
+                      </h2>
+                      <p className="mt-1 text-xs text-[#8B98A8]">
+                        {lang === 'ar'
+                          ? 'تظهر هنا جميع الإجابات المرسلة من الزوار بدون الحاجة لتسجيل الدخول، مع العداد الحي لإجمالي المشاركين.'
+                          : 'All public visitor survey submissions appear here in real time alongside the participant counter.'}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      disabled={surveysLoading}
+                      onClick={() => void loadSurveyData()}
+                      className="inline-flex min-h-[38px] items-center gap-1.5 rounded border border-[#2F4F48] bg-[#142923] px-3.5 py-1.5 text-xs font-semibold text-[#7EE2B8] hover:bg-[#1A352E] disabled:opacity-50 cursor-pointer"
+                    >
+                      <RefreshCw className={`h-3.5 w-3.5 ${surveysLoading ? 'animate-spin' : ''}`} />
+                      <span>{lang === 'ar' ? 'تحديث النتائج' : 'Refresh'}</span>
+                    </button>
+                  </div>
+
+                  {/* Live Survey Counter & KPI Cards */}
+                  <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                    <div className="rounded border border-[#2F4F48] bg-[#0E141C] p-4 space-y-1">
+                      <div className="text-[11px] text-[#9FB0C3]">
+                        {lang === 'ar' ? 'عداد المشاركين في الاستطلاع' : 'Survey Participants Counter'}
+                      </div>
+                      <div className="font-mono text-2xl font-bold text-[#4EC994] tabular-nums">
+                        {surveySummary?.totalResponses ?? surveyTotal ?? 0}
+                      </div>
+                    </div>
+
+                    <div className="rounded border border-[#24303F] bg-[#0E141C] p-4 space-y-1">
+                      <div className="text-[11px] text-[#9FB0C3]">
+                        {lang === 'ar' ? 'متوسط الاستخدام اليومي' : 'Avg Daily Cloud Hours'}
+                      </div>
+                      <div className="font-mono text-2xl font-bold text-[#E2B978] tabular-nums">
+                        {surveySummary?.avgDailyCloudHours ?? 0} h
+                      </div>
+                    </div>
+
+                    <div className="rounded border border-[#24303F] bg-[#0E141C] p-4 space-y-1">
+                      <div className="text-[11px] text-[#9FB0C3]">
+                        {lang === 'ar' ? 'متوسط الأجهزة المتصلة' : 'Avg Connected Devices'}
+                      </div>
+                      <div className="font-mono text-2xl font-bold text-white tabular-nums">
+                        {surveySummary?.avgConnectedDevices ?? 0}
+                      </div>
+                    </div>
+
+                    <div className="rounded border border-[#24303F] bg-[#0E141C] p-4 space-y-1">
+                      <div className="text-[11px] text-[#9FB0C3]">
+                        {lang === 'ar' ? 'يفضّلون كفاءة الطاقة' : 'Prefer Energy Efficiency'}
+                      </div>
+                      <div className="font-mono text-2xl font-bold text-[#7EE2B8] tabular-nums">
+                        {surveySummary?.efficiencyPreferencePct ?? 0}%
+                      </div>
+                    </div>
+                  </div>
+                </section>
+
+                <section className="rounded border border-[#212A36] bg-[#131B24] p-5 space-y-4">
+                  <h3 className="text-sm font-bold text-white">
+                    {lang === 'ar'
+                      ? `الإجابات المسجلة (${surveyRecords.length})`
+                      : `Submitted Responses (${surveyRecords.length})`}
+                  </h3>
+
+                  {surveyRecords.length === 0 ? (
+                    <div className="rounded border border-dashed border-[#2B3748] bg-[#0E141C] p-6 text-center text-xs text-[#8B98A8]">
+                      {surveysLoading
+                        ? lang === 'ar'
+                          ? 'جاري تحميل استجابات الاستطلاع...'
+                          : 'Loading survey responses...'
+                        : lang === 'ar'
+                          ? 'لا توجد مشاركات في الاستطلاع حتى الآن.'
+                          : 'No survey responses recorded yet.'}
+                    </div>
+                  ) : (
+                    <div className="overflow-x-auto rounded border border-[#24303F] bg-[#0E141C]">
+                      <table className="w-full min-w-[780px] text-start text-xs">
+                        <thead className="border-b border-[#24303F] bg-[#17202B] text-[#9FB0C3]">
+                          <tr>
+                            <th className="px-3 py-2.5 text-start font-semibold">#</th>
+                            <th className="px-3 py-2.5 text-start font-semibold">
+                              {lang === 'ar' ? 'الصفة' : 'Role'}
+                            </th>
+                            <th className="px-3 py-2.5 text-start font-semibold">
+                              {lang === 'ar' ? 'الخدمة الأساسية' : 'Primary Service'}
+                            </th>
+                            <th className="px-3 py-2.5 text-start font-semibold">
+                              {lang === 'ar' ? 'الساعات/يوم' : 'Hours/Day'}
+                            </th>
+                            <th className="px-3 py-2.5 text-start font-semibold">
+                              {lang === 'ar' ? 'الأجهزة' : 'Devices'}
+                            </th>
+                            <th className="px-3 py-2.5 text-start font-semibold">
+                              {lang === 'ar' ? 'الذكاء الاصطناعي' : 'AI Freq'}
+                            </th>
+                            <th className="px-3 py-2.5 text-start font-semibold">
+                              {lang === 'ar' ? 'الوعي' : 'Awareness'}
+                            </th>
+                            <th className="px-3 py-2.5 text-start font-semibold">
+                              {lang === 'ar' ? 'الأولوية للكفاءة' : 'Efficiency'}
+                            </th>
+                            <th className="px-3 py-2.5 text-start font-semibold">
+                              {lang === 'ar' ? 'ملاحظات' : 'Notes'}
+                            </th>
+                            <th className="px-3 py-2.5 text-start font-semibold">
+                              {lang === 'ar' ? 'التاريخ' : 'Date'}
+                            </th>
+                            <th className="px-3 py-2.5 text-end font-semibold">
+                              {lang === 'ar' ? 'إجراء' : 'Action'}
+                            </th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-[#212A36]">
+                          {surveyRecords.map((rec, idx) => (
+                            <tr key={`${rec.id}-${idx}`} className="hover:bg-[#131B24]">
+                              <td className="px-3 py-2.5 font-mono text-[11px] text-[#8B98A8] tabular-nums">
+                                {idx + 1}
+                              </td>
+                              <td className="px-3 py-2.5 font-medium text-white">
+                                {ROLE_LABELS[rec.respondentRole]?.[lang] ?? rec.respondentRole}
+                              </td>
+                              <td className="px-3 py-2.5 text-[#C5D1DE]">
+                                {SURVEY_SERVICE_LABELS[rec.primaryDigitalService]?.[lang] ??
+                                  rec.primaryDigitalService}
+                              </td>
+                              <td className="px-3 py-2.5 font-mono tabular-nums text-[#E2B978]">
+                                {rec.dailyCloudHours}h
+                              </td>
+                              <td className="px-3 py-2.5 font-mono tabular-nums text-[#C5D1DE]">
+                                {rec.connectedDevices}
+                              </td>
+                              <td className="px-3 py-2.5 text-[#C5D1DE]">
+                                {AI_FREQ_LABELS[rec.aiToolsFrequency]?.[lang] ?? rec.aiToolsFrequency}
+                              </td>
+                              <td className="px-3 py-2.5 font-mono tabular-nums text-[#7EE2B8]">
+                                {rec.energyAwareness}/5
+                              </td>
+                              <td className="px-3 py-2.5">
+                                <span
+                                  className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${
+                                    rec.prefersEfficiencyOverSpeed
+                                      ? 'bg-[#142923] text-[#7EE2B8]'
+                                      : 'bg-[#281518] text-[#F5A8A8]'
+                                  }`}
+                                >
+                                  {rec.prefersEfficiencyOverSpeed
+                                    ? lang === 'ar'
+                                      ? 'نعم'
+                                      : 'Yes'
+                                    : lang === 'ar'
+                                      ? 'لا'
+                                      : 'No'}
+                                </span>
+                              </td>
+                              <td className="px-3 py-2.5 max-w-[180px] truncate text-[#8B98A8]" title={rec.notes || ''}>
+                                {rec.notes || '—'}
+                              </td>
+                              <td className="px-3 py-2.5 font-mono text-[11px] text-[#8B98A8] tabular-nums whitespace-nowrap">
+                                {rec.createdAt ? rec.createdAt.slice(0, 10) : '—'}
+                              </td>
+                              <td className="px-3 py-2.5 text-end">
+                                <button
+                                  type="button"
+                                  disabled={deletingSurveyId === rec.id}
+                                  onClick={() => void handleDeleteSurvey(rec)}
+                                  aria-label={lang === 'ar' ? 'حذف الاستجابة' : 'Delete response'}
+                                  className="inline-flex items-center justify-center rounded border border-[#5B2B2B] bg-[#281518] p-1.5 text-[#F5A8A8] hover:bg-[#3A1D21] disabled:opacity-40 cursor-pointer"
+                                >
+                                  <Trash2 className="h-3.5 w-3.5" />
+                                </button>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </section>
+              </div>
+            )}
+
+            {/* TAB 3: MEDIA & IMAGES MANAGER */}
             {activeTab === 'media' && (
               <section className="rounded border border-[#212A36] bg-[#131B24] p-5 space-y-5">
                 <div>
@@ -881,8 +1177,8 @@ export const AdminPage: React.FC = () => {
                   </h2>
                   <p className="mt-1 text-xs text-[#8B98A8] space-y-1">
                     {lang === 'ar'
-                      ? 'يمكنك رفع صورة مباشرة من جهازك (يتم ضغطها تلقائيًا)، أو لصق رابط مشاركة Google Drive (سيتم تحويله وتكييفه تلقائيًا ليعمل لدى الجميع)، أو إدخال رابط https آمن لأي لوحة علمية، ثم حفظها ونشرها على قاعدة البيانات عبر زر «نشر إلى Cloud SQL» لتظهر لجميع الزوار.'
-                      : 'Upload a compressed image directly, paste any Google Drive sharing link (auto-converted for public view), or paste an https:// URL, then click «Publish to Cloud SQL» to persist for all visitors.'}
+                      ? 'يمكنك رفع صورة مباشرة من جهازك (يتم ضغطها تلقائيًا)، أو لصق رابط مشاركة Google Drive (سيتم تحويله وتكييفه تلقائيًا ليعمل لدى الجميع)، أو إدخال رابط https آمن لأي لوحة علمية، ثم نشرها عبر زر «نشر التعديلات للجميع».'
+                      : 'Upload a compressed image directly, paste any Google Drive sharing link (auto-converted for public view), or paste an https:// URL, then click «Publish Changes» to persist for all visitors.'}
                   </p>
                 </div>
 
@@ -1137,7 +1433,7 @@ export const AdminPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() =>
-                      flash(lang === 'ar' ? 'تم حفظ النصوص محليًا؛ اضغط «نشر إلى Cloud SQL» للمزامنة الدائمة.' : 'Saved locally; click Publish to persist to Cloud SQL.')
+                      flash(lang === 'ar' ? 'تم حفظ النصوص محليًا؛ اضغط «نشر التعديلات للجميع» للمزامنة الدائمة.' : 'Saved locally; click Publish Changes to persist.')
                     }
                     className="inline-flex min-h-[42px] items-center gap-2 rounded bg-[#23865F] px-5 py-2 text-xs font-bold text-white cursor-pointer"
                   >
@@ -1327,12 +1623,12 @@ export const AdminPage: React.FC = () => {
               </div>
             )}
 
-            {/* TAB 5: CLOUD SQL SYNC & BACKUP */}
+            {/* TAB 6: CLOUD SYNC & BACKUP */}
             {activeTab === 'sync' && (
               <div className="grid gap-6 md:grid-cols-2">
                 <section className="rounded border border-[#212A36] bg-[#131B24] p-5 space-y-4">
                   <h2 className="text-base font-bold text-white">
-                    {lang === 'ar' ? 'إحصاءات قاعدة البيانات الحية (Cloud SQL)' : 'Live Cloud SQL Metrics'}
+                    {lang === 'ar' ? 'ملخص الإحصاءات الحية والمزامنة' : 'Live Sync & Survey Metrics'}
                   </h2>
                   <div className="space-y-2.5 text-xs">
                     {[
